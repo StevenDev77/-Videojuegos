@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WinForms default control background approximation -->
+    <color name="form_background">#EFF6FF</color>
+
+    <!-- Material theme colors; the original Form had no custom colors. -->
+    <color name="colorPrimary">#2563EB</color>
+    <color name="colorPrimaryDark">#1E40AF</color>
+    <color name="colorAccent">#F59E0B</color>
+</resources>

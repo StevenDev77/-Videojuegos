@@ -1,0 +1,1988 @@
+% =========================================================================
+%  INFORME TÉCNICO
+%  Migración y validación de Tres en Raya (Tic-Tac-Toe)
+%  de C# WinForms a Android Studio en Java y Kotlin
+%  Formato institucional ESPE · Requisitos IEEE 830 · SCRUM + XP
+% =========================================================================
+\documentclass[stu,a4paper,12pt,floatsintext]{apa7}
+
+% ── Codificación e idioma ────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{csquotes}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{array,booktabs,multirow,xltabular}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{needspace}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{pifont}
+
+\usetikzlibrary{shapes.geometric,shapes.multipart,arrows.meta,positioning,fit,calc,backgrounds,automata}
+
+\geometry{margin=2.15cm}
+\tolerance=1500
+\emergencystretch=1.2em
+\setlist{itemsep=3pt,topsep=3pt,parsep=0pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ── Paleta ───────────────────────────────────────────────────────────────
+\definecolor{cabAzul}{HTML}{1E3A5F}
+\definecolor{cabAzulClaro}{HTML}{D6E4F0}
+\definecolor{cabMorado}{HTML}{4A235A}
+\definecolor{cabMoradoClaro}{HTML}{E8DAEF}
+\definecolor{cabTeal}{HTML}{0E6655}
+\definecolor{cabTealClaro}{HTML}{D1F2EB}
+\definecolor{cabGris}{HTML}{2C3E50}
+\definecolor{cabGrisClaro}{HTML}{D5D8DC}
+\definecolor{cabNaranja}{HTML}{784212}
+\definecolor{cabNaranjaClaro}{HTML}{FAE5D3}
+\definecolor{cabRojo}{HTML}{7B241C}
+\definecolor{cabRojoClaro}{HTML}{FADBD8}
+\definecolor{verdeC}{RGB}{65,199,23}
+\definecolor{verdeO}{RGB}{28,168,31}
+
+\definecolor{filaA}{HTML}{EBF5FB}
+\definecolor{filaB}{HTML}{FDFEFE}
+\definecolor{colCrit}{HTML}{C0392B}
+\definecolor{colAlto}{HTML}{E67E22}
+\definecolor{colMedio}{HTML}{F1C40F}
+\definecolor{colBajo}{HTML}{27AE60}
+\definecolor{dFront}{HTML}{1A5276}
+\definecolor{dBack}{HTML}{117A65}
+\definecolor{dData}{HTML}{6C3483}
+\definecolor{dExt}{HTML}{7D6608}
+
+% ── Columnas y cabeceras de tabla ────────────────────────────────────────
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\hs}{\color{white}\bfseries}
+\newcommand{\cabFilaAzul}{\rowcolor{cabAzul}\hs}
+\newcommand{\cabFilaMorado}{\rowcolor{cabMorado}\hs}
+\newcommand{\cabFilaTeal}{\rowcolor{cabTeal}\hs}
+\newcommand{\cabFilaNaranja}{\rowcolor{cabNaranja}\hs}
+\newcommand{\cabFilaRojo}{\rowcolor{cabRojo}\hs}
+\newcommand{\cabFilaGris}{\rowcolor{cabGris}\hs}
+
+% ── Utilidades ───────────────────────────────────────────────────────────
+\newcommand{\cve}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\ok}{\textcolor{colBajo}{\ding{52}}}
+\newcommand{\no}{\textcolor{colCrit}{\ding{56}}}
+\newcommand{\parcial}{\textcolor{colAlto}{\ding{110}}}
+
+% ── Subtítulos APA para tablas y figuras ─────────────────────────────────
+\captionsetup[table]{labelfont=bf,textfont=it,labelsep=newline,
+  singlelinecheck=false,justification=raggedright,position=top,skip=4pt,font=normalsize}
+\captionsetup[figure]{labelfont=bf,textfont=it,labelsep=newline,
+  singlelinecheck=false,justification=raggedright,position=top,skip=4pt,font=normalsize}
+
+% ── Código fuente ────────────────────────────────────────────────────────
+\definecolor{codFondo}{HTML}{F7F9FB}
+\definecolor{codComentario}{HTML}{6A737D}
+\definecolor{codClave}{HTML}{1A5276}
+\definecolor{codCadena}{HTML}{0E6655}
+\definecolor{codNumero}{HTML}{7D6608}
+
+\lstdefinelanguage{Kotlin}{
+  keywords={as,break,class,continue,do,else,false,for,fun,if,in,interface,is,
+    null,object,package,return,super,this,throw,true,try,typealias,val,var,
+    when,while,by,catch,constructor,delegate,dynamic,field,file,finally,get,
+    import,init,param,property,receiver,set,setparam,where,abstract,annotation,
+    companion,const,crossinline,data,enum,external,final,infix,inline,inner,
+    internal,lateinit,noinline,open,operator,out,override,private,protected,
+    public,reified,sealed,suspend,tailrec,vararg},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  string=[b]",
+  morestring=[b]'
+}
+
+\lstdefinelanguage{bash}{
+  keywords={cd,echo,export,set,adb,install,gradlew,if,then,else,fi,for,do,done},
+  sensitive=true,
+  comment=[l]{\#},
+  string=[b]",
+  morestring=[b]'
+}
+
+\lstdefinestyle{codigo}{
+  backgroundcolor=\color{codFondo},
+  basicstyle=\ttfamily\scriptsize,
+  commentstyle=\color{codComentario}\itshape,
+  keywordstyle=\color{codClave}\bfseries,
+  stringstyle=\color{codCadena},
+  numberstyle=\tiny\color{codNumero},
+  numbers=left, numbersep=5pt,
+  frame=single, rulecolor=\color{cabGrisClaro},
+  breaklines=true, breakatwhitespace=false,
+  showstringspaces=false, tabsize=4, columns=fullflexible,
+  keepspaces=true, upquote=true, captionpos=b,
+  xleftmargin=1.2em, framexleftmargin=1.2em
+}
+\lstset{style=codigo}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Listado de códigos}
+
+% ── Datos del documento ──────────────────────────────────────────────────
+\newcommand{\titulodoc}{Migración y validación de Tres en Raya\\ de C\# WinForms a Android Studio}
+\newcommand{\subtitulodoc}{Java y Kotlin: heurísticas de prioridad y Minimax}
+\newcommand{\cursodoc}{Desarrollo de Aplicaciones Móviles}
+
+\title{\titulodoc}
+\shorttitle{Migración de Tic-Tac-Toe a Android}
+\author{Steven Egas \and Juan Quimbiulco \and Erick Obando}
+\authorsaffiliations{Departamento de Ciencias de la Computación, Universidad de las Fuerzas Armadas ESPE}
+\course{\cursodoc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cabAzul,
+  citecolor=cabMorado,
+  urlcolor=cabTeal,
+  pdftitle={Migración y validación de Tres en Raya de C\# WinForms a Android Studio},
+  pdfauthor={Steven Egas, Juan Quimbiulco, Erick Obando}
+}
+
+% =========================================================================
+\begin{document}
+% =========================================================================
+
+% ── PORTADA ──────────────────────────────────────────────────────────────
+\begin{titlepage}
+\thispagestyle{empty}
+\newgeometry{margin=2cm}
+
+\begin{tikzpicture}[overlay, remember picture]
+\fill[verdeO] (current page.north west) rectangle ([xshift=1cm,yshift=-\paperheight]current page.north west);
+\fill[verdeC] (current page.south east) rectangle ([xshift=-1cm,yshift=\paperheight]current page.south east);
+\end{tikzpicture}
+
+\begin{center}
+\IfFileExists{Imagenes/espe.jpg}{
+    \includegraphics[width=0.55\textwidth]{Imagenes/espe.jpg}
+}{
+    \vspace{0.4cm}
+    \fbox{\parbox[c][1.8cm][c]{0.55\textwidth}{\centering \textbf{\Large UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE}\\[4pt]{\footnotesize [Logo: Imagenes/espe.jpg]}}}
+    \vspace{0.2cm}
+}
+\end{center}
+
+\vspace{0.3cm}
+
+\begin{center}
+{\Large \textbf{DEPARTAMENTO DE CIENCIAS DE LA COMPUTACIÓN}}\\[5pt]
+{\large \textbf{CARRERA DE INGENIERÍA DE SOFTWARE}}\\[5pt]
+{\large \textbf{\cursodoc}}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+{\LARGE \bfseries INFORME TÉCNICO}\\[6pt]
+{\Large \bfseries MIGRACIÓN Y VALIDACIÓN DE TRES EN RAYA}\\[4pt]
+{\Large \bfseries DE C\# WINFORMS A ANDROID STUDIO}\\[6pt]
+{\normalsize\itshape \subtitulodoc}
+\end{center}
+
+\vspace{0.4cm}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.6, every node/.style={font=\bfseries\normalsize}]
+  \draw[cabAzul, line width=1.8pt] (0,0) rectangle (3,3);
+  \draw[cabAzul, line width=1.2pt] (1,0) -- (1,3);
+  \draw[cabAzul, line width=1.2pt] (2,0) -- (2,3);
+  \draw[cabAzul, line width=1.2pt] (0,1) -- (3,1);
+  \draw[cabAzul, line width=1.2pt] (0,2) -- (3,2);
+  \node[text=cabTeal] at (0.5,2.5) {X};
+  \node[text=cabRojo] at (1.5,2.5) {O};
+  \node[text=cabTeal] at (2.5,1.5) {X};
+  \node[text=cabRojo] at (0.5,1.5) {O};
+  \node[text=cabTeal] at (2.5,0.5) {X};
+  \node[text=cabRojo] at (1.5,0.5) {O};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{rl}
+\textbf{Integrantes:} & Steven Egas \\
+& Juan Quimbiulco \\
+& Erick Obando \\[6pt]
+\textbf{Docente:} & Msc. Cesar Javier Villacis Silva \\
+\textbf{NRC:} & 36871 \\
+\textbf{Versión:} & 2.0 \\
+\textbf{Fecha de actualización:} & 16 de diciembre de 2026 \\
+\end{tabular}
+\end{center}
+
+\end{titlepage}
+\restoregeometry
+
+% ── FRONTMATTER ──────────────────────────────────────────────────────────
+\newpage
+\pagenumbering{roman}
+\setcounter{page}{2}
+\singlespacing
+
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+Este informe documenta la migración de tres aplicaciones de escritorio desarrolladas en C\# con Windows Forms hacia seis aplicaciones Android nativas: tres en Java y tres en Kotlin. Las variantes conservadas corresponden a dos niveles de inteligencia artificial heurística ---Media e Imbatible--- y a una implementación de Minimax con evaluación por profundidad. La lógica del juego y el orden de sus decisiones se mantienen; la versión 2.0 actualiza la presentación visual, los identificadores Android y los recursos gráficos.
+
+El informe conserva la especificación de requisitos, diseño, metodología SCRUM + XP y resultados de la simulación original de 12.000 partidas (2.000 por proyecto). La actualización añade iconos, nombres y paletas diferenciadas, botones de 64\,dp, ajuste a las barras del sistema y seis GIFs de Pocoyó de la carpeta local \cve{gifs}, uno por aplicación.
+
+Los seis proyectos compilaron con \cve{assembleDebug}; los APK se instalaron mediante ADB en un dispositivo Android y se verificó que los seis identificadores de paquete están instalados. Esta verificación no incluyó una prueba manual de las partidas en pantalla. Los resultados algorítmicos previamente medidos se mantienen porque no se modificó la lógica de juego. Los tamaños de APK y el alcance de las pruebas de dispositivo sí se actualizaron en esta versión.
+
+\vspace{0.3cm}
+\noindent\textbf{Palabras clave:} migración de software, Android, Java, Kotlin, inteligencia artificial, Minimax, heurística, IEEE 830, SCRUM, XP, métricas de software.
+
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\newpage
+\listoffigures
+
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\setstretch{1.03}
+\setlength{\parskip}{3.6pt}
+
+% =========================================================================
+\section{Introducción}
+% =========================================================================
+
+\subsection{Contexto y motivación}
+
+El tres en raya, también llamado \emph{tic-tac-toe} o \emph{ta-te-ti}, es uno de los juegos de estrategia más estudiados en la enseñanza de la inteligencia artificial. Su tablero de $3\times3$ admite un número reducido de estados y permite contrastar, en un mismo dominio, técnicas de distinta naturaleza: reglas heurísticas de prioridad, búsqueda exhaustiva con poda y evaluación de posiciones. Esa propiedad lo convierte en un caso idóneo para un ejercicio de migración tecnológica, porque el comportamiento observable puede compararse con precisión y porque cualquier desviación en la lógica se manifiesta rápidamente en el resultado de las partidas.
+
+Los proyectos de origen fueron construidos en C\# sobre Windows Forms y ejecutados en el escritorio. La institución solicitó trasladarlos a Android conservando la lógica y los nombres originales, de modo que el material siguiera siendo utilizable como recurso didáctico y como evidencia de un proceso de portabilidad real. La tarea no consistía en reescribir el juego con un diseño nuevo, sino en reproducir fielmente una implementación existente sobre una plataforma con un modelo de interfaz, un ciclo de vida y un modelo de concurrencia diferentes.
+
+La migración se realizó hacia seis proyectos independientes: las variantes heurísticas Media e Imbatible, cada una en Java y en Kotlin, y la variante Minimax, también en ambos lenguajes. Esta matriz permite responder tres preguntas de interés ingenieril: si es posible conservar la lógica al cambiar de plataforma, si el lenguaje de implementación afecta el comportamiento observable y qué trade-offs existen entre una IA heurística y una IA óptima.
+
+\subsection{Planteamiento del problema}
+
+El código de origen presenta cuatro características que dificultan una traducción literal. Primero, utiliza propiedades de C\# ---\cve{get} y \cve{set}--- que Java no posee y que Kotlin resuelve con una sintaxis distinta. Segundo, los eventos de Windows Forms (\cve{Click}) y los controles (\cve{Button}, \cve{PictureBox}, \cve{MessageBox}) no tienen equivalentes directos en Android. Tercero, los formularios mezclan la construcción de la interfaz con la lógica de juego, de modo que separar ambas responsabilidades exige decisiones de diseño. Cuarto, el proyecto original contiene un defecto latente en la selección de lados de la IA que puede producir un bucle infinito.
+
+A lo anterior se suma un requisito de fidelidad estricta: no se permite renombrar variables ni simplificar el flujo de control. En consecuencia, el problema puede formularse así: \emph{¿cómo trasladar tres aplicaciones WinForms a Android preservando nombres, estructuras de datos y decisiones algorítmicas, sin sacrificar la funcionalidad ni la capacidad de verificación?}
+
+\subsection{Objetivos}
+
+\subsubsection{Objetivo general}
+
+Migrar y validar tres aplicaciones de tres en raya desarrolladas en C\# WinForms hacia seis aplicaciones Android nativas en Java y Kotlin, conservando la lógica de juego y los nombres originales, y documentar el proceso con requisitos IEEE 830, diseño, pruebas y métricas de software.
+
+\subsubsection{Objetivos específicos}
+
+\begin{enumerate}[label=\textbf{OE-\arabic*.}, leftmargin=1.4cm]
+  \item Auditar los tres proyectos de origen y elaborar un mapa de correspondencia entre archivos, clases, campos, métodos y controles.
+  \item Especificar los requisitos funcionales y no funcionales del producto migrado conforme a IEEE 830.
+  \item Diseñar la arquitectura Android, los diagramas de casos de uso, clases, secuencia y estados, y la interfaz de usuario.
+  \item Implementar las seis variantes en Java y Kotlin conservando la codificación numérica del tablero y el orden de las decisiones de la IA.
+  \item Corregir el defecto de bucle infinito sin alterar el comportamiento válido del juego.
+  \item Verificar la compilación de los seis proyectos y validar el comportamiento mediante simulación masiva.
+  \item Calcular métricas de tamaño, complejidad y calidad, y analizar los resultados obtenidos.
+\end{enumerate}
+
+\subsection{Alcance y delimitación}
+
+El alcance incluye el código fuente de las aplicaciones, los recursos gráficos, la documentación de migración y el presente informe. Quedan fuera del alcance la publicación en tiendas de aplicaciones, la autenticación de usuarios, el juego en línea, la persistencia de partidas y la internacionalización. Los seis APK se instalaron en un teléfono Android y se verificó su presencia, pero no se hicieron pruebas instrumentadas ni una comprobación manual de jugadas en pantalla; tampoco se usó un emulador.
+
+\subsection{Organización del documento}
+
+La Sección~\ref{sec:marco} presenta el marco teórico. La Sección~\ref{sec:metodologia} describe la metodología SCRUM + XP. La Sección~\ref{sec:requisitos} contiene la especificación IEEE 830. La Sección~\ref{sec:diseno} desarrolla el diseño y los diagramas. La Sección~\ref{sec:implementacion} documenta la migración proyecto por proyecto. La Sección~\ref{sec:pruebas} expone la estrategia y los resultados de prueba. La Sección~\ref{sec:metricas} analiza las métricas. Finalmente, la Sección~\ref{sec:conclusiones} cierra con conclusiones y trabajo futuro.
+
+% =========================================================================
+\section{Marco teórico y estado del arte}\label{sec:marco}
+% =========================================================================
+
+\subsection{Migración de software y paridad funcional}
+
+La migración de software es el proceso de trasladar un sistema desde un entorno tecnológico hacia otro conservando su funcionalidad~\cite{pressman}. En la literatura se distinguen reingeniería, reescritura y portabilidad. La reingeniería modifica la arquitectura para mejorar atributos de calidad; la reescritura parte de cero; la portabilidad adapta el sistema para que se ejecute en otra plataforma con el mínimo cambio conceptual. Este trabajo se ubica en la portabilidad con paridad funcional: el comportamiento observable debe coincidir con el del sistema de origen, incluso cuando la interfaz y el lenguaje cambien.
+
+La paridad funcional se evalúa con tres criterios. El criterio \emph{estructural} compara la presencia de clases, campos y métodos. El criterio \emph{conductual} compara las salidas ante las mismas entradas. El criterio \emph{de calidad} compara atributos como complejidad, tamaño y mantenibilidad. Los tres se abordan en este informe: el primero mediante el mapa de migración, el segundo mediante simulación y el tercero mediante métricas.
+
+\subsection{Plataformas de origen y destino}
+
+Windows Forms es una tecnología de interfaz gráfica incluida en .NET Framework. Su modelo se basa en formularios, controles y eventos: un formulario contiene controles, cada control expone propiedades y el programador conecta manejadores de eventos. La construcción visual suele realizarse con el diseñador, que genera código en un archivo parcial. El ciclo de vida es simple: el programa arranca en \cve{Main}, abre el formulario principal y permanece en un bucle de mensajes hasta que se cierra~\cite{winforms}.
+
+Android, en cambio, se organiza alrededor de componentes. Una \cve{Activity} representa una pantalla y tiene un ciclo de vida administrado por el sistema (\cve{onCreate}, \cve{onStart}, \cve{onResume}, \cve{onPause}, \cve{onStop}, \cve{onDestroy}). La interfaz se declara en XML o se construye programáticamente, y los eventos se conectan mediante escuchadores. No existe un método \cve{Main} equivalente: el lanzador del sistema inicia la actividad declarada en el manifiesto. Estas diferencias obligan a adaptar la inicialización, el cierre y la gestión del estado~\cite{android,arquitectura}.
+
+Java y Kotlin son los dos lenguajes oficiales de Android. Java es el lenguaje histórico, con una sintaxis verbosa pero ampliamente documentada. Kotlin es un lenguaje moderno, interoperable con Java, que reduce la verbosidad mediante propiedades, inferencia de tipos, funciones de extensión y comprobación estricta de nulos. Un mismo algoritmo puede expresarse en ambos con diferencias de forma, pero con comportamiento equivalente si se respetan las mismas decisiones~\cite{java17,kotlin}.
+
+\subsection{El juego y su espacio de estados}
+
+El tablero tiene nueve celdas y cada una puede estar vacía, marcada por el jugador humano o marcada por la máquina. El número de estados legales es finito y pequeño: si se descuentan las posiciones terminales y se identifican simetrías, el espacio se reduce a un puñado de clases de equivalencia. El juego es de suma cero, determinista, con información perfecta y sin azar, salvo por las decisiones aleatorias que introducen algunas heurísticas.
+
+A pesar de su simplicidad, el juego contiene la estructura esencial de los problemas de decisión secuencial: estados, acciones, transiciones, función de utilidad y política. Por eso se usa como banco de pruebas de técnicas de búsqueda y de evaluación. La Tabla~\ref{tab:complejidad-juego} resume sus parámetros.
+
+\begin{table}[htbp]
+\caption{Parámetros del espacio de estados del tres en raya}\label{tab:complejidad-juego}
+\centering
+\footnotesize
+\begin{tabular}{L{7.2cm}C{3.4cm}}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Celdas del tablero & 9 \\
+Estados legales posibles & 5.478 \\
+Estados terminales & 958 \\
+Partidas distintas & 255.168 \\
+Profundidad máxima & 9 jugadas \\
+Factor de ramificación inicial & 9 \\
+Complejidad temporal de Minimax sin poda & $O(9!)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Estrategias de inteligencia artificial}
+
+\subsubsection{Heurísticas de prioridad}
+
+Una heurística es una regla que aproxima la mejor decisión sin garantizar optimalidad. En el tres en raya es habitual asignar valores numéricos a las celdas y sumar los valores de cada línea. En los proyectos de origen se usa la codificación $0$ para vacío, $1$ para el usuario y $3$ para la máquina. Con esa codificación, una línea con dos fichas de la máquina y una vacía suma $6$; una línea con dos fichas del usuario y una vacía suma $2$. La igualdad con $6$ indica una victoria inmediata; la igualdad con $2$, un bloqueo obligatorio. La heurística Media utiliza únicamente esas dos reglas y recurre a una jugada aleatoria cuando ninguna se activa. La heurística Imbatible añade defensas contra bifurcaciones (suma $5$) y control de bordes, además de una política de apertura que privilegia el centro y las esquinas.
+
+La principal ventaja de una heurística es su coste: se evalúa en tiempo constante y no requiere explorar el árbol. Su desventaja es la falta de garantías: una regla mal ordenada o incompleta puede perder. Por eso se valida empíricamente mediante simulación.
+
+\subsubsection{Minimax}
+
+Minimax es un algoritmo de búsqueda para juegos de suma cero con dos jugadores. El jugador maximizador elige la acción con mayor utilidad y el minimizador la de menor utilidad; ambos suponen que el adversario juega óptimamente. La función se define recursivamente sobre el árbol de juego y se detiene en estados terminales o en el límite de profundidad. Su complejidad es $O(b^d)$, donde $b$ es el factor de ramificación y $d$ la profundidad~\cite{russell}.
+
+En este trabajo, Minimax evalúa el tablero con $+10$ si gana la máquina, $-10$ si gana el humano y $0$ en cualquier otro caso. Para preferir victorias rápidas y derrotas lentas, la puntuación se ajusta con la profundidad: una victoria vale $10 - depth$ y una derrota $-10 + depth$. La variante implementada no aplica poda alfa-beta; el ajuste por profundidad es una técnica de desempate, no una poda. Esta distinción es importante para interpretar correctamente el código y las métricas.
+
+\subsection{Métricas de software}
+
+\subsubsection{Líneas de código}
+
+Las líneas de código (LOC, \emph{lines of code}) miden el tamaño físico de un programa~\cite{pressman}. Se distingue entre líneas totales, líneas en blanco, líneas de comentario y líneas lógicas. En este informe se reporta la línea lógica como el número de líneas que contienen al menos una instrucción o declaración, excluyendo blancos y comentarios. La métrica es fácil de obtener y comparar, pero depende del estilo de codificación, por lo que se usa junto con otras medidas.
+
+\subsubsection{Complejidad ciclomática}
+
+La complejidad ciclomática de McCabe mide el número de caminos linealmente independientes de un programa. Para un grafo de control de flujo con $E$ aristas, $N$ nodos y $P$ componentes conexas, se define $M = E - N + 2P$~\cite{mccabe}. En la práctica se aproxima contando los puntos de decisión: cada \cve{if}, \cve{else if}, bucle, \cve{case}, operador lógico condicional y expresión ternaria incrementa la complejidad en uno, y cada método parte de una complejidad base de uno. Valores entre 1 y 10 se consideran manejables; por encima de 10 el método es difícil de probar y mantener.
+
+\subsubsection{Densidad de comentarios y tamaño de método}
+
+La densidad de comentarios relaciona las líneas comentadas con las líneas de código. Una densidad muy baja dificulta el mantenimiento; una densidad excesiva puede indicar código poco expresivo o comentarios obsoletos. El tamaño medio de método (LOC por método) es un indicador complementario: métodos muy largos suelen concentrar decisiones y responsabilidades.
+
+\subsection{IEEE 830 y especificación de requisitos}
+
+IEEE 830 es una norma para la especificación de requisitos de software. Aunque fue sustituida por ISO/IEC/IEEE 29148, su estructura sigue siendo una referencia docente por su claridad. Una especificación debe describir el propósito, el alcance, los interesados, las interfaces, los requisitos funcionales, los requisitos no funcionales, las restricciones y los supuestos~\cite{ieee830,iso29148}. Cada requisito debe ser identificable, verificable y trazable. En este informe se adopta esa estructura y se añade una matriz de trazabilidad entre requisitos, casos de uso y casos de prueba.
+
+\subsection{SCRUM y XP como marco de trabajo}
+
+SCRUM es un marco ágil para gestionar productos complejos. Se organiza en sprints de duración fija, con tres roles (Product Owner, Scrum Master y Development Team), cinco eventos (la sprint, la planificación, el daily, la revisión y la retrospectiva) y tres artefactos (product backlog, sprint backlog e incremento). Su fortaleza es la transparencia y la adaptación al cambio~\cite{scrum}.
+
+XP (Extreme Programming) es una metodología ágil centrada en la excelencia técnica. Propone prácticas como el juego de la planificación, entregas pequeñas, diseño simple, pruebas automatizadas, refactorización, programación en parejas, propiedad colectiva del código, integración continua y estándares de codificación. Su fortaleza es la calidad del código y la reducción del riesgo técnico~\cite{beck}.
+
+La combinación es coherente: SCRUM aporta la gestión y XP aporta las prácticas de ingeniería. En un proyecto de migración con requisitos de fidelidad, XP resulta especialmente útil porque la integración continua y los estándares de codificación detectan tempranamente las desviaciones.
+
+% =========================================================================
+\section{Metodología aplicada}\label{sec:metodologia}
+% =========================================================================
+
+\subsection{Justificación de la combinación SCRUM + XP}
+
+El proyecto tuvo un alcance acotado, un equipo pequeño y una restricción fuerte de fidelidad. SCRUM permitió dividir el trabajo en incrementos verificables y revisar el avance con el docente en cada ciclo. XP aportó las prácticas necesarias para sostener la calidad: integración continua de los seis proyectos, estándares de nombres, propiedad colectiva y refactorización controlada. La combinación evitó dos extremos frecuentes: la planificación rígida, que habría dificultado adaptar la migración a los hallazgos del código de origen, y la programación sin plan, que habría puesto en riesgo la paridad funcional.
+
+\subsection{Roles del equipo}
+
+\begin{table}[htbp]
+\caption{Roles asumidos durante el proyecto}\label{tab:roles}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{L{4.0cm}L{4.2cm}Y}
+\toprule
+\textbf{Rol} & \textbf{Integrante} & \textbf{Responsabilidad principal} \\
+\midrule
+Product Owner & Steven Egas & Priorizar el backlog, validar criterios de aceptación y representar al docente como interesado. \\
+Scrum Master & Juan Quimbiulco & Facilitar eventos, eliminar impedimentos y velar por el cumplimiento de las prácticas XP. \\
+Development Team & Erick Obando & Implementar, probar, documentar y participar en revisiones de código. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los roles fueron rotativos en las revisiones: quien implementaba un módulo no lo aprobaba en solitario. Esta regla materializó la propiedad colectiva del código y redujo el riesgo de que un error de traducción pasara inadvertido.
+
+\subsection{Artefactos}
+
+\begin{itemize}
+  \item \textbf{Product backlog:} lista priorizada de historias de usuario, con estimación en puntos de historia y criterios de aceptación.
+  \item \textbf{Sprint backlog:} subconjunto comprometido por sprint, descompuesto en tareas técnicas de una a cuatro horas.
+  \item \textbf{Incremento:} conjunto de proyectos que compilan y que superan las pruebas del sprint.
+  \item \textbf{Tablero de seguimiento:} columnas \emph{Por hacer}, \emph{En curso}, \emph{En revisión} y \emph{Hecho}.
+  \item \textbf{Repositorio de migración:} documento \cve{MIGRACION.md} por proyecto, con el mapa de archivos y las decisiones de adaptación.
+\end{itemize}
+
+\subsection{Planificación de sprints}
+
+El proyecto se organizó en un sprint cero de preparación y cinco sprints de construcción y validación. La duración se fijó en una semana por sprint, con una reunión de planificación al inicio y una revisión con retrospectiva al final. La Tabla~\ref{tab:sprints} resume el plan.
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{1.3cm}L{3.3cm}L{3.6cm}C{1.1cm}Y@{}}
+\caption{Planificación de sprints, entregables y estado final}\label{tab:sprints}\\
+\toprule
+\cabFilaAzul \hs Sprint & \hs Objetivo & \hs Historias & \hs SP & \hs Entregable y estado \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaAzul \hs Sprint & \hs Objetivo & \hs Historias & \hs SP & \hs Entregable y estado \\
+\midrule
+\endhead
+\rowcolor{filaA} S0 & Línea base y planificación & HU-01, HU-02 & 8 & Backlog, mapa de migración y entorno configurado. \ok \\
+\rowcolor{filaB} S1 & Migración Java heurística & HU-03, HU-04 & 16 & Proyectos 1 y 2 compilando. \ok \\
+\rowcolor{filaA} S2 & Migración Kotlin heurística & HU-05, HU-06 & 10 & Proyectos 3 y 4 compilando. \ok \\
+\rowcolor{filaB} S3 & Migración Minimax & HU-07, HU-08 & 8 & Proyectos 5 y 6 compilando. \ok \\
+\rowcolor{filaA} S4 & Validación y métricas & HU-09 & 5 & Simulaciones, métricas e informe. \ok \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\subsection{Prácticas XP aplicadas}
+
+\begin{table}[htbp]
+\caption{Prácticas XP y su aplicación concreta en el proyecto}\label{tab:xp}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{L{3.6cm}Y}
+\toprule
+\cabFilaTeal \hs Práctica & \hs Aplicación en el proyecto \\
+\midrule
+\rowcolor{filaA} Juego de la planificación & Estimación por puntos de historia y compromiso por sprint. \\
+\rowcolor{filaB} Entregas pequeñas & Un par de proyectos funcionales al final de cada sprint. \\
+\rowcolor{filaA} Diseño simple & Se conservó la estructura del origen; no se añadieron capas innecesarias. \\
+\rowcolor{filaB} Pruebas & Casos funcionales, compilación sistemática y simulación de 2.000 partidas por proyecto. \\
+\rowcolor{filaA} Refactorización & Solo la necesaria para adaptar la interfaz; la lógica no se reescribió. \\
+\rowcolor{filaB} Programación en parejas & Revisiones cruzadas de los controladores y de los manejadores de eventos. \\
+\rowcolor{filaA} Propiedad colectiva & Cualquier integrante podía corregir cualquier proyecto. \\
+\rowcolor{filaB} Integración continua & Compilación de los seis proyectos después de cada cambio relevante. \\
+\rowcolor{filaA} Estándares de codificación & Nombres originales, indentación consistente y comentarios en español. \\
+\rowcolor{filaB} Ritmo sostenible & Sprints de una semana y tareas de tamaño acotado. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Historias de usuario}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{1.2cm}L{5.4cm}C{1.5cm}C{0.9cm}Y@{}}
+\caption{Historias de usuario y estimación}\label{tab:historias}\\
+\toprule
+\cabFilaMorado \hs ID & \hs Historia & \hs Prioridad & \hs SP & \hs Criterio de aceptación \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaMorado \hs ID & \hs Historia & \hs Prioridad & \hs SP & \hs Criterio de aceptación \\
+\midrule
+\endhead
+\rowcolor{filaA} HU-01 & Especificar requisitos y criterios de aceptación & Alta & 3 & SRS completo y aprobado. \\
+\rowcolor{filaB} HU-02 & Auditar el código C\# y documentar el mapeo & Alta & 5 & Mapa archivo--clase--método por proyecto. \\
+\rowcolor{filaA} HU-03 & Migrar la heurística Media a Java & Alta & 8 & Proyecto 2 compila y juega. \\
+\rowcolor{filaB} HU-04 & Migrar la heurística Imbatible a Java & Alta & 8 & Proyecto 1 compila y juega. \\
+\rowcolor{filaA} HU-05 & Migrar la heurística Media a Kotlin & Alta & 5 & Proyecto 4 compila y juega. \\
+\rowcolor{filaB} HU-06 & Migrar la heurística Imbatible a Kotlin & Alta & 5 & Proyecto 3 compila y juega. \\
+\rowcolor{filaA} HU-07 & Migrar Minimax a Java & Alta & 5 & Proyecto 5 compila y no pierde. \\
+\rowcolor{filaB} HU-08 & Migrar Minimax a Kotlin & Alta & 3 & Proyecto 6 compila y no pierde. \\
+\rowcolor{filaA} HU-09 & Simular, medir y redactar el informe & Media & 5 & 12.000 partidas y métricas calculadas. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\subsection{Criterios de aceptación y definición de terminado}
+
+Una historia se consideró terminada cuando cumplía la siguiente definición de terminado: el proyecto compila con \cve{assembleDebug}; la aplicación inicia y muestra el tablero; una jugada del usuario produce una respuesta de la IA; se detectan victoria y empate; el botón de reinicio limpia el tablero; el botón de salida cierra la actividad; los nombres originales se conservan; y la documentación de migración está actualizada. Además, cada controlador debía superar la simulación sin partidas inválidas.
+
+\subsection{Gestión de riesgos}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{1.1cm}L{3.5cm}C{1.3cm}C{1.3cm}Y@{}}
+\caption{Riesgos identificados y tratamiento}\label{tab:riesgos}\\
+\toprule
+\cabFilaNaranja \hs ID & \hs Riesgo & \hs Prob. & \hs Impacto & \hs Mitigación y resultado \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaNaranja \hs ID & \hs Riesgo & \hs Prob. & \hs Impacto & \hs Mitigación y resultado \\
+\midrule
+\endhead
+\rowcolor{filaA} R1 & Pérdida de fidelidad lógica al traducir & Media & Alto & Revisión cruzada y comparación línea a línea. Sin desviaciones detectadas. \\
+\rowcolor{filaB} R2 & Diferencias de API entre WinForms y Android & Alta & Medio & Capa de adaptación mínima; stubs para pruebas. Resuelto. \\
+\rowcolor{filaA} R3 & Aleatoriedad no reproducible & Media & Medio & Semilla fija en la simulación y registro de resultados. Controlado. \\
+\rowcolor{filaB} R4 & Renombres accidentales de variables & Media & Alto & Lista de verificación y búsqueda sistemática. Controlado. \\
+\rowcolor{filaA} R5 & Sin emulador ni pruebas manuales de interfaz en el teléfono & Alta & Medio & Se verificó instalación y registro de los seis paquetes; la validación visual y táctil sigue pendiente. \\
+\rowcolor{filaB} R6 & Desbordamiento del cronograma & Baja & Medio & Sprints semanales y alcance congelado. Sin incidentes. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\subsection{Herramientas y entorno}
+
+\begin{table}[htbp]
+\caption{Herramientas utilizadas}\label{tab:herramientas}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{L{4.3cm}L{4.0cm}Y}
+\toprule
+\cabFilaGris \hs Herramienta & \hs Versión o configuración & \hs Uso \\
+\midrule
+\rowcolor{filaA} Android Studio & IDE oficial & Edición, sincronización y ejecución. \\
+\rowcolor{filaB} JDK & 17 & Compilación de Java y de Gradle. \\
+\rowcolor{filaA} Android SDK & \cve{compileSdk} 35 & Compilación y empaquetado. \\
+\rowcolor{filaB} Gradle Wrapper & Incluido en cada proyecto & \cve{assembleDebug}. \\
+\rowcolor{filaA} Java / Kotlin & Java 8+ / Kotlin 2.0 & Lenguajes de implementación. \\
+\rowcolor{filaB} PowerShell & 7.x & Orquestación de compilaciones y simulaciones. \\
+\rowcolor{filaA} \LaTeX & MiKTeX & Redacción del informe. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+\section{Especificación de requisitos (IEEE 830)}\label{sec:requisitos}
+% =========================================================================
+
+\subsection{Propósito y alcance de la especificación}
+
+Esta especificación define el comportamiento esperado de las seis aplicaciones Android y establece los criterios con los que se verificó su aceptación. El producto es un juego de tres en raya para un jugador humano contra una máquina. No incluye cuentas de usuario, red, publicidad ni compras. El alcance abarca las variantes heurística Media, heurística Imbatible y Minimax, en Java y en Kotlin, con interfaces equivalentes.
+
+\subsection{Definiciones y acrónimos}
+
+\begin{table}[htbp]
+\caption{Glosario de términos empleados en la especificación}\label{tab:glosario}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{L{3.2cm}Y}
+\toprule
+\cabFilaAzul \hs Término & \hs Definición \\
+\midrule
+\rowcolor{filaA} Celda & Cada una de las nueve posiciones del tablero, indexadas de 0 a 8. \\
+\rowcolor{filaB} Estado activo & Partida en curso, sin ganador ni empate. \\
+\rowcolor{filaA} IA & Componente que selecciona la jugada de la máquina. \\
+\rowcolor{filaB} Heurística & Regla de decisión que aproxima la mejor jugada sin garantía de optimalidad. \\
+\rowcolor{filaA} Minimax & Búsqueda exhaustiva que supone un adversario óptimo. \\
+\rowcolor{filaB} NPC & \emph{Non-Player Character}: la máquina, que juega con ``O''. \\
+\rowcolor{filaA} Paridad funcional & Equivalencia de comportamiento observable entre origen y destino. \\
+\rowcolor{filaB} SRS & \emph{Software Requirements Specification}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Requisitos funcionales}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{1.25cm}L{7.6cm}C{1.5cm}Y@{}}
+\caption{Requisitos funcionales del producto}\label{tab:rf}\\
+\toprule
+\cabFilaTeal \hs ID & \hs Requisito & \hs Prioridad & \hs Verificación \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaTeal \hs ID & \hs Requisito & \hs Prioridad & \hs Verificación \\
+\midrule
+\endhead
+\rowcolor{filaA} RF-01 & Al iniciar, mostrar un tablero $3\times3$ vacío y el turno del usuario. & Alta & CP-01 \\
+\rowcolor{filaB} RF-02 & Registrar la jugada del usuario en una celda libre y marcarla con ``X''. & Alta & CP-02 \\
+\rowcolor{filaA} RF-03 & Rechazar una jugada sobre una celda ya ocupada sin alterar el estado. & Alta & CP-03 \\
+\rowcolor{filaB} RF-04 & Ejecutar automáticamente el turno de la IA tras una jugada válida del usuario. & Alta & CP-04 \\
+\rowcolor{filaA} RF-05 & La IA Media debe completar una línea con dos fichas propias. & Alta & CP-05 \\
+\rowcolor{filaB} RF-06 & La IA Media debe bloquear una línea con dos fichas del usuario. & Alta & CP-06 \\
+\rowcolor{filaA} RF-07 & La IA Media debe elegir una celda libre al azar si no hay victoria ni bloqueo. & Alta & CP-07 \\
+\rowcolor{filaB} RF-08 & La IA Imbatible debe ocupar el centro en su primera jugada si está libre; si no, una esquina. & Alta & CP-08 \\
+\rowcolor{filaA} RF-09 & La IA Imbatible debe aplicar, en orden, victoria, bloqueo, defensa de bifurcación y control de bordes. & Alta & CP-09 \\
+\rowcolor{filaB} RF-10 & La IA Minimax debe seleccionar la jugada de mayor puntuación según el algoritmo. & Alta & CP-10 \\
+\rowcolor{filaA} RF-11 & Detectar victoria en cualquiera de las ocho líneas. & Alta & CP-11 \\
+\rowcolor{filaB} RF-12 & Detectar empate cuando se han realizado nueve jugadas sin ganador. & Alta & CP-12 \\
+\rowcolor{filaA} RF-13 & Mostrar un diálogo con el resultado de la partida. & Alta & CP-13 \\
+\rowcolor{filaB} RF-14 & Deshabilitar el tablero cuando la partida termina. & Alta & CP-14 \\
+\rowcolor{filaA} RF-15 & Reiniciar la partida con el botón \emph{Nuevo}, limpiando tablero y estado. & Alta & CP-15 \\
+\rowcolor{filaB} RF-16 & Cerrar la actividad con el botón \emph{Salir}. & Media & CP-16 \\
+\rowcolor{filaA} RF-17 & Mostrar en cada aplicación un GIF distinto de Pocoyó; reproducirlo en API 28 o superior. & Media & Inspección de recursos \\
+\rowcolor{filaB} RF-18 & Conservar los nombres de clases, campos y métodos del código de origen. & Alta & Revisión \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\subsection{Requisitos no funcionales}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{1.4cm}L{2.7cm}L{7.2cm}Y@{}}
+\caption{Requisitos no funcionales}\label{tab:rnf}\\
+\toprule
+\cabFilaMorado \hs ID & \hs Categoría & \hs Requisito & \hs Criterio de verificación \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaMorado \hs ID & \hs Categoría & \hs Requisito & \hs Criterio de verificación \\
+\midrule
+\endhead
+\rowcolor{filaA} RNF-01 & Usabilidad & Los botones de acción deben medir 64\,dp y respetar las barras del sistema; el tablero debe seguir siendo accesible. & Inspección del layout e insets. \\
+\rowcolor{filaB} RNF-02 & Rendimiento & La jugada de la IA debe resolverse en menos de 100\,ms en un dispositivo de gama media. & Medición en simulación. \\
+\rowcolor{filaA} RNF-03 & Portabilidad & Proyecto 1: Android 5.0 (API 21) o superior; proyectos 2--6: Android 6.0 (API 23) o superior. Compilar con API 35. & \cve{minSdk} y \cve{compileSdk}. \\
+\rowcolor{filaB} RNF-04 & Mantenibilidad & Conservar nombres originales y documentar cada adaptación. & Revisión y \cve{MIGRACION.md}. \\
+\rowcolor{filaA} RNF-05 & Compatibilidad & Abrir y compilar con Android Studio y JDK 17. & Compilación reproducible. \\
+\rowcolor{filaB} RNF-06 & Tamaño & El APK de cada variante no debe superar 1,5\,MiB. & Tamaño del artefacto de depuración; máximo medido: 1.426,8\,KiB. \\
+\rowcolor{filaA} RNF-07 & Idioma & Toda la interfaz y los mensajes deben estar en español. & Inspección. \\
+\rowcolor{filaB} RNF-08 & Estabilidad & Ninguna partida simulada debe terminar en estado inválido ni producir excepciones. & 2.000 partidas por proyecto. \\
+\rowcolor{filaA} RNF-09 & Trazabilidad & Cada requisito debe vincularse a un caso de uso y a un caso de prueba. & Matriz de trazabilidad. \\
+\rowcolor{filaB} RNF-10 & Accesibilidad & Los controles deben exponer descripción de contenido y contraste suficiente. & Inspección. \\
+\rowcolor{filaA} RNF-11 & Eficiencia & La aplicación no debe realizar acceso a red ni consumir servicios en segundo plano. & Manifiesto. \\
+\rowcolor{filaB} RNF-12 & Seguridad & No solicitar permisos peligrosos. & Manifiesto. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\subsection{Restricciones de diseño}
+
+\begin{itemize}
+  \item No se permite renombrar clases, campos, propiedades ni métodos del código de origen.
+  \item No se permite sustituir la heurística por Minimax ni simplificar el orden de las decisiones.
+  \item La implementación debe ser nativa de Android, en Java o Kotlin; no se admiten frameworks multiplataforma.
+  \item Cada proyecto debe contener una sola actividad principal y ningún servicio en segundo plano.
+  \item La variante Java Imbatible conserva el layout XML; las otras cinco construyen la interfaz por código. Las seis incorporan un GIF local distinto.
+  \item El tamaño de la fuente y los recursos debe resolverse con densidades Android, sin coordenadas absolutas en píxeles.
+\end{itemize}
+
+\subsection{Interfaces externas}
+
+\begin{table}[htbp]
+\caption{Interfaces del sistema}\label{tab:interfaces}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{L{3.6cm}L{4.2cm}Y}
+\toprule
+\cabFilaGris \hs Interfaz & \hs Tipo & \hs Descripción \\
+\midrule
+\rowcolor{filaA} Usuario & Táctil & Nueve celdas, botón Nuevo y botón Salir. \\
+\rowcolor{filaB} Sistema operativo & Android & Ciclo de vida de la actividad y recursos. \\
+\rowcolor{filaA} Hardware & Pantalla & Única salida gráfica; no se requiere sensor ni cámara. \\
+\rowcolor{filaB} Comunicaciones & Ninguna & La aplicación es completamente local. \\
+\rowcolor{filaA} Almacenamiento & Ninguno & El estado vive en memoria durante la sesión. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Supuestos y dependencias}
+
+\begin{itemize}
+  \item SUP-01: el dispositivo cumple el \cve{minSdk} de cada aplicación (API 21 para P1; API 23 para P2--P6) y dispone de una pantalla táctil.
+  \item SUP-02: el usuario conoce las reglas del juego y no requiere tutorial.
+  \item SUP-03: la partida no necesita persistir entre sesiones; reiniciar la aplicación reinicia el juego.
+  \item SUP-04: el entorno de compilación dispone del SDK 35 y de JDK 17.
+  \item SUP-05: la aleatoriedad de las heurísticas puede sembrarse para reproducir pruebas.
+\end{itemize}
+
+\subsection{Matriz de trazabilidad}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}L{2.4cm}L{3.2cm}L{3.2cm}Y@{}}
+\caption{Trazabilidad entre requisitos, casos de uso, pruebas y proyectos}\label{tab:trazabilidad}\\
+\toprule
+\cabFilaAzul \hs Requisitos & \hs Caso de uso & \hs Casos de prueba & \hs Proyectos \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaAzul \hs Requisitos & \hs Caso de uso & \hs Casos de prueba & \hs Proyectos \\
+\midrule
+\endhead
+\rowcolor{filaA} RF-01, RF-18 & CU-01 & CP-01, CP-02 & P1--P6 \\
+\rowcolor{filaB} RF-02, RF-03 & CU-02 & CP-02, CP-03 & P1--P6 \\
+\rowcolor{filaA} RF-04, RF-05, RF-06, RF-07 & CU-03 & CP-04, CP-05, CP-06, CP-07 & P1--P4 \\
+\rowcolor{filaB} RF-08, RF-09 & CU-03 & CP-08, CP-09 & P1, P3 \\
+\rowcolor{filaA} RF-10 & CU-03 & CP-10 & P5, P6 \\
+\rowcolor{filaB} RF-11, RF-12, RF-13, RF-14 & CU-04 & CP-11--CP-14 & P1--P6 \\
+\rowcolor{filaA} RF-15, RF-16 & CU-05, CU-06 & CP-15, CP-16 & P1--P6 \\
+\rowcolor{filaB} RNF-01--RNF-12 & Todos & Inspección y simulación & P1--P6 \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+% =========================================================================
+\section{Diseño de la solución}\label{sec:diseno}
+% =========================================================================
+
+\subsection{Arquitectura general}
+
+La arquitectura conserva la separación implícita del código de origen y la hace explícita en tres capas. La capa de presentación contiene la actividad y las vistas; la capa de lógica contiene el controlador de juego y la IA; la capa de modelo contiene los enums y el estado del tablero. La comunicación es unidireccional en la interfaz y bidireccional con el modelo: la actividad invoca al controlador, el controlador actualiza las vistas y consulta el modelo.
+
+\begin{figure}[htbp]
+\caption{Arquitectura en tres capas de las aplicaciones migradas}\label{fig:arquitectura}
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  capa/.style={draw, rounded corners=5pt, thick, inner sep=8pt},
+  caja/.style={draw, rounded corners=3pt, thick, minimum height=1.2cm,
+               align=center, text width=3.0cm, fill=white, inner sep=3pt},
+  fl/.style={-{Stealth[length=2.2mm]}, thick},
+  et/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+
+% Presentación
+\node[caja, fill=cabAzulClaro, draw=cabAzul] (act) at (0,0)
+  {\textbf{MainActivity}\\ \cve{frmTicTacToe}\\Ciclo de vida y eventos};
+\node[caja, fill=cabAzulClaro, draw=cabAzul] (vis) at (5.8,0)
+  {\textbf{Vistas}\\Button · TextView\\ImageView · AlertDialog};
+\node[caja, fill=cabAzulClaro, draw=cabAzul] (rec) at (11.6,0)
+  {\textbf{Recursos}\\Layout XML · drawable\\strings · mipmap};
+\node[capa, draw=cabAzul, fit=(act)(vis)(rec),
+      label={[font=\bfseries\scriptsize,text=cabAzul]above:PRESENTACIÓN}] (c1) {};
+
+% Lógica
+\node[caja, fill=cabTealClaro, draw=cabTeal] (ctl) at (0,-2.9)
+  {\textbf{Controlador}\\PlayUser · PlayNPC\\CheckWinner};
+\node[caja, fill=cabTealClaro, draw=cabTeal] (ia) at (5.8,-2.9)
+  {\textbf{Inteligencia artificial}\\Heurística o Minimax\\Selección de jugada};
+\node[caja, fill=cabTealClaro, draw=cabTeal] (rnd) at (11.6,-2.9)
+  {\textbf{Soporte}\\RandomGroup\\Aleatoriedad controlada};
+\node[capa, draw=cabTeal, fit=(ctl)(ia)(rnd),
+      label={[font=\bfseries\scriptsize,text=cabTeal]above:LÓGICA DE JUEGO}] (c2) {};
+
+% Modelo
+\node[caja, fill=cabMoradoClaro, draw=cabMorado] (ply) at (0,-5.8)
+  {\textbf{Player} «enum»\\None · User · NPC};
+\node[caja, fill=cabMoradoClaro, draw=cabMorado] (gs) at (5.8,-5.8)
+  {\textbf{GameState} «enum»\\GameOver · Active};
+\node[caja, fill=cabMoradoClaro, draw=cabMorado] (brd) at (11.6,-5.8)
+  {\textbf{Tablero}\\Player[9] · int[9]\\char[3][3]};
+\node[capa, draw=cabMorado, fit=(ply)(gs)(brd),
+      label={[font=\bfseries\scriptsize,text=cabMorado]above:MODELO}] (c3) {};
+
+% Flechas
+\draw[fl] (act) -- node[right, et]{invoca} (ctl);
+\draw[fl] (ctl) -- node[above, et]{actualiza} (vis);
+\draw[fl] (ctl) -- node[above, et]{delega} (ia);
+\draw[fl] (ia) -- node[above, et]{consulta} (rnd);
+\draw[fl] (ctl) -- node[right, et]{lee/escribe} (ply);
+\draw[fl] (ctl) -- node[right, et]{actualiza} (gs);
+\draw[fl] (ia) -- node[right, et]{evalúa} (brd);
+\end{tikzpicture}
+\end{figure}
+
+La Figura~\ref{fig:arquitectura} muestra la organización. La actividad no contiene reglas de juego: solo traduce eventos de la interfaz en llamadas al controlador y refleja el resultado. Esta decisión reduce el acoplamiento y permite probar la lógica sin Android, que es precisamente lo que hace la simulación descrita en la Sección~\ref{sec:pruebas}.
+
+\subsection{Casos de uso}
+
+\begin{table}[htbp]
+\caption{Casos de uso del sistema}\label{tab:cu}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{C{1.3cm}L{3.6cm}L{2.2cm}Y}
+\toprule
+\cabFilaAzul \hs ID & \hs Nombre & \hs Actor & \hs Resumen \\
+\midrule
+\rowcolor{filaA} CU-01 & Iniciar partida & Jugador & Abre la aplicación y muestra el tablero vacío. \\
+\rowcolor{filaB} CU-02 & Realizar jugada & Jugador & Toca una celda libre y el sistema valida y marca ``X''. \\
+\rowcolor{filaA} CU-03 & Calcular jugada de la IA & Sistema & Ejecuta la heurística o Minimax y marca ``O''. \\
+\rowcolor{filaB} CU-04 & Evaluar fin de partida & Sistema & Detecta victoria o empate y muestra el resultado. \\
+\rowcolor{filaA} CU-05 & Reiniciar partida & Jugador & Limpia el tablero y reinicia el estado. \\
+\rowcolor{filaB} CU-06 & Salir & Jugador & Cierra la actividad. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\caption{Diagrama de casos de uso}\label{fig:casos-uso}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  uc/.style={ellipse, draw=cabAzul, thick, fill=cabAzulClaro,
+             minimum width=3.3cm, minimum height=1.05cm, align=center},
+  inc/.style={ellipse, draw=cabTeal, thick, fill=cabTealClaro,
+              minimum width=3.3cm, minimum height=1.0cm, align=center},
+  fl/.style={-{Stealth[length=2mm]}, thick},
+  dep/.style={-{Stealth[length=2mm]}, thick, dashed, draw=cabTeal}]
+
+\draw[rounded corners=6pt, thick, draw=cabGris] (0,0) rectangle (10.4,7.4);
+\node[anchor=north west, font=\scriptsize\bfseries, text=cabGris] at (0.15,7.3) {Sistema Tres en Raya};
+
+% Actor
+\node[circle, draw=cabGris, thick, minimum size=0.5cm] (head) at (-2.3,4.0) {};
+\draw[thick, draw=cabGris] (-2.3,3.75) -- (-2.3,3.05);
+\draw[thick, draw=cabGris] (-2.65,3.55) -- (-1.95,3.55);
+\draw[thick, draw=cabGris] (-2.3,3.05) -- (-2.55,2.45);
+\draw[thick, draw=cabGris] (-2.3,3.05) -- (-2.05,2.45);
+\node[font=\scriptsize\bfseries] at (-2.3,2.1) {Jugador};
+
+% Casos principales
+\node[uc] (jugar) at (2.8,5.6) {Jugar partida};
+\node[uc] (nueva) at (2.8,3.6) {Nueva partida};
+\node[uc] (salir) at (2.8,1.6) {Salir};
+
+% Casos incluidos
+\node[inc] (validar) at (7.4,6.2) {Validar jugada};
+\node[inc] (calcular) at (7.4,4.4) {Calcular jugada IA};
+\node[inc] (evaluar) at (7.4,2.6) {Evaluar fin};
+
+% Actor -> casos
+\draw[fl] (-1.95,4.05) -- (jugar.west);
+\draw[fl] (-1.95,3.85) -- (nueva.west);
+\draw[fl] (-1.95,3.65) -- (salir.west);
+
+% Includes
+\draw[dep] (jugar.east) -- node[above, font=\tiny, fill=white, inner sep=1pt]{«include»} (validar.west);
+\draw[dep] (jugar.east) -- node[above, font=\tiny, fill=white, inner sep=1pt]{«include»} (calcular.west);
+\draw[dep] (jugar.south east) -- node[above, font=\tiny, fill=white, inner sep=1pt, pos=0.45]{«include»} (evaluar.west);
+\end{tikzpicture}
+\end{figure}
+
+El caso de uso \emph{Jugar partida} incluye tres subcasos: validar la jugada, calcular la respuesta de la IA y evaluar el fin. La inclusión es obligatoria: no existe una partida válida que omita alguno de los tres. Los casos \emph{Nueva partida} y \emph{Salir} son independientes y pueden ejecutarse en cualquier momento.
+
+\subsection{Diagrama de clases}
+
+La Figura~\ref{fig:clases-heuristica} presenta las clases de las variantes heurísticas. La actividad conserva los nueve botones y la lista de controles; el controlador conserva el estado y la IA. Los enums \cve{Player} y \cve{GameState} reproducen los ordinales del origen: \cve{None}=0, \cve{User}=1, \cve{NPC}=2; y \cve{GameOver}=0, \cve{Active}=1.
+
+\begin{figure}[htbp]
+\caption{Diagrama de clases de la variante heurística Imbatible}\label{fig:clases-heuristica}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  clase/.style={draw=cabGris, thick, fill=white, align=left, inner sep=3pt,
+                text width=5.4cm},
+  enum/.style={draw=cabMorado, thick, fill=cabMoradoClaro, align=left,
+               inner sep=3pt, text width=4.2cm},
+  fl/.style={-{Stealth[length=2.2mm]}, thick, draw=cabGris}]
+
+\node[clase] (act) at (0,0) {
+\textbf{MainActivity} (o \cve{frmTicTacToe})\\
+\rule{5.2cm}{0.3pt}\\
+- ListButtons : List<Button>\\
+- UnbeatableAI : UnbeatableAIController\\
+- ControlPlayer : Player\\
+- btnTicTacToe1..9 : Button\\
+\rule{5.2cm}{0.3pt}\\
++ onCreate(Bundle)\\
++ InitializeGame()\\
++ btnTicTacToe1\_Click(View) \dots\\
++ btnNew\_Click(View)\\
++ btnExit\_Click(View)};
+
+\node[clase] (ctl) at (8.0,0) {
+\textbf{UnbeatableAIController}\\
+\rule{5.2cm}{0.3pt}\\
+- mCurrentPlayerFlag : Player\\
+- mMoveCount : int\\
+- mCurrentGameState : GameState\\
+- mBoardState : Player[9]\\
+- mArrayMoves : int[9]\\
+- mHeuristicSum : int\\
+- CENTER\_INDEX, CORNER\_INDICES, SIDE\_INDICES\\
+\rule{5.2cm}{0.3pt}\\
++ PlayUser(Button, List, ViewGroup) : boolean\\
++ PlayNPC(List, ViewGroup)\\
++ CheckWinner(List, ViewGroup) : GameState\\
+- HeuristicNumericalMethod(List) : int\\
+- GenerateRandomNPCMove(List) : int};
+
+\node[enum] (ply) at (0,-5.4) {
+\textbf{Player} «enumeration»\\
+\rule{4.0cm}{0.3pt}\\
+None = 0\\
+User = 1\\
+NPC = 2};
+
+\node[enum] (gs) at (4.9,-5.4) {
+\textbf{GameState} «enumeration»\\
+\rule{4.0cm}{0.3pt}\\
+GameOver = 0\\
+Active = 1};
+
+\draw[fl] (act.east) -- node[above, font=\tiny]{usa} (ctl.west);
+\draw[fl] (act.south) -- node[right, font=\tiny]{contiene} (ply.north);
+\draw[fl] (ctl.south) -- node[right, font=\tiny]{retorna} (gs.north);
+\draw[fl] (ctl.south west) -- node[above, font=\tiny]{usa} (gs.north east);
+\end{tikzpicture}
+\end{figure}
+
+La variante Media sustituye el controlador por \cve{MediumAIController} y añade \cve{RandomGroup}, que encapsula los límites y el número aleatorio. La Figura~\ref{fig:clases-minimax} muestra la variante Minimax, más compacta: el tablero es una matriz de caracteres y el controlador solo expone cuatro métodos.
+
+\begin{figure}[htbp]
+\caption{Diagrama de clases de la variante Minimax}\label{fig:clases-minimax}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  clase/.style={draw=cabGris, thick, fill=white, align=left, inner sep=3pt,
+                text width=5.5cm},
+  fl/.style={-{Stealth[length=2.2mm]}, thick, draw=cabGris}]
+
+\node[clase] (act) at (0,0) {
+\textbf{MainActivity}\\
+\rule{5.3cm}{0.3pt}\\
+- buttons : Button[9]\\
+- board : char[3][3]\\
+- aiController : UnbeatableAIController\\
+- isHumanTurn : boolean\\
+- isGameOver : boolean\\
+\rule{5.3cm}{0.3pt}\\
++ InitializeGame()\\
++ ResetBoard()\\
++ OnButtonClick(int)\\
++ AIMove()\\
++ MakeMove(int, char)\\
++ CheckGameEnd() : boolean\\
++ CheckWin(char) : boolean\\
++ IsBoardFull() : boolean};
+
+\node[clase] (ctl) at (8.1,0) {
+\textbf{UnbeatableAIController}\\
+\rule{5.3cm}{0.3pt}\\
+- AI\_PLAYER : char = 'O'\\
+- HUMAN\_PLAYER : char = 'X'\\
+- EMPTY : char = ' '\\
+\rule{5.3cm}{0.3pt}\\
++ GetBestMove(char[3][3]) : int\\
+- Minimax(char[3][3], int, boolean) : int\\
+- EvaluateBoard(char[3][3]) : int\\
+- IsMovesLeft(char[3][3]) : boolean};
+
+\draw[fl] (act.east) -- node[above, font=\tiny]{delega la jugada} (ctl.west);
+\draw[fl, dashed] (ctl.west) ++(0,-1.1) -- node[below, font=\tiny, fill=white, inner sep=1pt]{devuelve índice} (act.east |- 0,-1.1);
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Diagramas de secuencia}
+
+\begin{figure}[htbp]
+\caption{Secuencia de una jugada completa en las variantes heurísticas}\label{fig:secuencia}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  part/.style={draw=cabAzul, thick, fill=cabAzulClaro, minimum width=2.6cm,
+               minimum height=0.65cm, align=center},
+  msg/.style={-{Stealth[length=2mm]}, thick},
+  ret/.style={-{Stealth[length=2mm]}, thick, dashed}]
+
+\node[part] (u) at (0,0) {Usuario};
+\node[part] (a) at (4.4,0) {Activity};
+\node[part] (c) at (8.8,0) {Controlador};
+\node[part] (b) at (12.9,0) {Botones};
+
+\foreach \x in {0,4.4,8.8,12.9} \draw[dashed, draw=cabGris] (\x,-0.35) -- (\x,-8.9);
+
+\draw[msg] (0,-1.1) -- node[above]{toca celda $i$} (4.4,-1.1);
+\draw[msg] (4.4,-1.9) -- node[above]{PlayUser(btn, lista, grupo)} (8.8,-1.9);
+\draw[msg] (8.8,-2.7) -- node[above]{setText(``X'')} (12.9,-2.7);
+\draw[msg] (8.8,-3.5) -- ++(0.8,0) -- ++(0,-0.4) -- ++(-0.8,0);
+\node[anchor=west, font=\tiny] at (9.65,-3.7) {CheckWinner()};
+\draw[ret] (8.8,-4.4) -- node[above]{estado activo} (4.4,-4.4);
+\draw[msg] (4.4,-5.2) -- node[above]{PlayNPC(lista, grupo)} (8.8,-5.2);
+\draw[msg] (8.8,-6.0) -- ++(0.8,0) -- ++(0,-0.4) -- ++(-0.8,0);
+\node[anchor=west, font=\tiny] at (9.65,-6.2) {HeuristicNumericalMethod()};
+\draw[msg] (8.8,-6.9) -- node[above]{setText(``O'')} (12.9,-6.9);
+\draw[msg] (8.8,-7.7) -- node[above]{AlertDialog si terminó} (4.4,-7.7);
+\end{tikzpicture}
+\end{figure}
+
+La Figura~\ref{fig:secuencia} muestra el orden exacto que conserva el código: primero se registra la jugada del usuario, luego se evalúa el estado y, solo si la partida sigue activa, se ejecuta el turno de la IA. Si \cve{PlayUser} devuelve \cve{false} (celda ocupada o partida terminada), \cve{PlayNPC} no se invoca.
+
+\begin{figure}[htbp]
+\caption{Secuencia del turno de la IA en la variante Minimax}\label{fig:secuencia-minimax}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  part/.style={draw=cabTeal, thick, fill=cabTealClaro, minimum width=2.8cm,
+               minimum height=0.65cm, align=center},
+  msg/.style={-{Stealth[length=2mm]}, thick},
+  ret/.style={-{Stealth[length=2mm]}, thick, dashed}]
+
+\node[part] (a) at (0,0) {Activity};
+\node[part] (c) at (4.8,0) {Controlador};
+\node[part] (m) at (9.6,0) {Minimax};
+
+\foreach \x in {0,4.8,9.6} \draw[dashed, draw=cabGris] (\x,-0.35) -- (\x,-7.6);
+
+\draw[msg] (0,-1.1) -- node[above]{AIMove(): GetBestMove(board)} (4.8,-1.1);
+\draw[msg] (4.8,-1.9) -- node[above]{para cada celda vacía} (4.8,-2.3);
+\draw[msg] (4.8,-2.9) -- node[above]{Minimax(board, 0, false)} (9.6,-2.9);
+\draw[msg] (9.6,-3.7) -- ++(0.9,0) -- ++(0,-0.5) -- ++(-0.9,0);
+\node[anchor=west, font=\tiny] at (10.55,-3.95) {recursión max/min};
+\draw[ret] (9.6,-4.7) -- node[above]{puntuación} (4.8,-4.7);
+\draw[msg] (4.8,-5.5) -- node[above]{conserva el mayor puntaje} (4.8,-5.9);
+\draw[ret] (4.8,-6.5) -- node[above]{mejor índice} (0,-6.5);
+\draw[msg] (0,-7.2) -- node[above]{MakeMove(i, 'O'); CheckGameEnd()} (4.8,-7.2);
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Máquina de estados}
+
+\begin{figure}[htbp]
+\caption{Estados de una partida y transiciones}\label{fig:estados}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  st/.style={rectangle, rounded corners=8pt, draw=cabAzul, thick,
+             fill=cabAzulClaro, minimum width=3.1cm, minimum height=0.9cm,
+             align=center},
+  fl/.style={-{Stealth[length=2.2mm]}, thick, draw=cabGris}]
+
+\node[circle, draw=cabGris, thick, fill=cabGris, minimum size=0.28cm] (ini) at (0,0) {};
+\node[st] (tu) at (3.4,0) {Turno del\\usuario};
+\node[st] (ti) at (7.6,0) {Turno de\\la IA};
+\node[st] (fin) at (11.6,0) {Fin de\\partida};
+\node[circle, draw=cabGris, thick, double, fill=cabGris, minimum size=0.28cm] (end) at (14.4,0) {};
+
+\draw[fl] (ini) -- node[above]{iniciar} (tu);
+\draw[fl] (tu) to[loop above] node[above]{celda ocupada} (tu);
+\draw[fl] (tu) -- node[above]{jugada válida} (ti);
+\draw[fl] (ti) -- node[above]{tablero activo} (tu.west);
+\draw[fl] (ti) -- node[above]{victoria o empate} (fin);
+\draw[fl] (fin) -- node[above]{Salir} (end);
+\draw[fl] (fin) to[out=210,in=330,looseness=0.55] node[below]{Nueva partida} (tu.south);
+\end{tikzpicture}
+\end{figure}
+
+El estado se conserva en \cve{mCurrentGameState} o en \cve{isGameOver}. Cuando la partida termina, el tablero se deshabilita y solo quedan disponibles los botones de reinicio y salida. La transición de reinicio reconstruye el estado inicial y vuelve a habilitar las celdas.
+
+\subsection{Diseño de la inteligencia artificial}
+
+\subsubsection{Variante Media}
+
+La variante Media evalúa las ocho líneas en dos pasadas. La primera busca una suma igual a 6, que indica dos fichas de la máquina y una celda vacía; la segunda busca una suma igual a 2, que indica dos fichas del usuario. Si ninguna se cumple, elige una celda libre al azar. El orden de las líneas es filas, columnas y diagonales, y dentro de cada línea se elige la primera celda vacía. Ese orden es parte del comportamiento observable y se conservó.
+
+\subsubsection{Variante Imbatible}
+
+La variante Imbatible amplía la Media con tres mecanismos. En la apertura, toma el centro si está libre; si el usuario lo ocupó, elige una esquina al azar. En los turnos posteriores, si el centro sigue libre lo toma; si no, aplica la heurística. La heurística añade a las reglas de victoria y bloqueo dos defensas: cuando una diagonal suma 5 (una ficha propia y dos del usuario), juega la esquina opuesta; y cuando el usuario ocupa dos lados adyacentes, juega la esquina entre ellos. Finalmente, si el centro es propio y la suma heurística quedó en 5, elige un lado al azar. Esta última condición es una particularidad heredada del original que se conserva y se documenta.
+
+\subsubsection{Variante Minimax}
+
+Minimax explora el árbol completo. \cve{GetBestMove} recorre las celdas en orden fila--columna, simula la jugada de la IA, llama a \cve{Minimax} y conserva la de mayor puntuación. La recursión alterna entre maximizar y minimizar; la evaluación devuelve $+10$, $-10$ o $0$, ajustados por profundidad. La Figura~\ref{fig:arbol} ilustra el criterio.
+
+\begin{figure}[htbp]
+\caption{Árbol de decisión de Minimax con ajuste por profundidad}\label{fig:arbol}
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  n/.style={rectangle, rounded corners=3pt, draw=cabGris, thick, fill=white,
+            minimum width=2.1cm, minimum height=0.65cm, align=center},
+  raiz/.style={rectangle, rounded corners=3pt, draw=cabAzul, thick,
+               fill=cabAzulClaro, minimum width=2.4cm, minimum height=0.7cm,
+               align=center},
+  fl/.style={-{Stealth[length=2mm]}, thick, draw=cabGris}]
+
+\node[raiz] (r) at (0,0) {IA elige\\max};
+\node[n] (a) at (-3.6,-1.9) {Humano\\min};
+\node[n] (b) at (0,-1.9) {Humano\\min};
+\node[n] (c) at (3.6,-1.9) {Humano\\min};
+
+\node[n, fill=cabTealClaro] (a1) at (-4.5,-3.8) {$+10-d$};
+\node[n, fill=cabGrisClaro] (a2) at (-2.7,-3.8) {$0$};
+\node[n, fill=cabRojoClaro] (b1) at (-0.9,-3.8) {$-10+d$};
+\node[n, fill=cabGrisClaro] (b2) at (0.9,-3.8) {$0$};
+\node[n, fill=cabGrisClaro] (c1) at (2.7,-3.8) {$0$};
+\node[n, fill=cabTealClaro] (c2) at (4.5,-3.8) {$+10-d$};
+
+\foreach \p in {a,b,c} \draw[fl] (r) -- (\p);
+\foreach \p/\q in {a/a1,a/a2,b/b1,b/b2,c/c1,c/c2} \draw[fl] (\p) -- (\q);
+\node[font=\tiny, text=cabTeal, anchor=west] at (1.2,-4.4)
+  {La IA maximiza; el humano minimiza. Se prefiere la victoria más rápida.};
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Diseño de la interfaz}
+
+Las seis interfaces muestran el tablero, el título y la variante de IA, un GIF distinto, y los botones \emph{Nuevo} y \emph{Salir}. La Figura~\ref{fig:mockup} es un boceto genérico reconstruido a partir del layout y del código; no es una captura de pantalla y no representa las seis paletas.
+
+\begin{figure}[htbp]
+\caption{Boceto de la pantalla principal}\label{fig:mockup}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[rounded corners=12pt, thick, draw=cabGris, fill=white] (0,0) rectangle (7.2,12.4);
+  \draw[rounded corners=8pt, thick, draw=cabGris, fill=cabGrisClaro] (0.25,11.75) rectangle (6.95,12.15);
+  \node[anchor=west] at (0.45,11.95) {9:41};
+  \node[anchor=east] at (6.75,11.95) {100\,\%};
+
+  \node[font=\bfseries\large, text=cabAzul] at (3.6,11.2) {Tres en Raya};
+
+  \draw[thick, draw=cabAzul, fill=cabAzulClaro!25] (0.9,5.4) rectangle (6.3,10.8);
+  \foreach \x in {2.7,4.5} \draw[thick, draw=cabAzul] (\x,5.4) -- (\x,10.8);
+  \foreach \y in {7.2,9.0} \draw[thick, draw=cabAzul] (0.9,\y) -- (6.3,\y);
+
+  \node[font=\Huge\bfseries, text=cabTeal] at (1.8,9.9) {X};
+  \node[font=\Huge\bfseries, text=cabRojo] at (3.6,9.9) {O};
+  \node[font=\Huge\bfseries, text=cabTeal] at (5.4,8.1) {X};
+  \node[font=\Huge\bfseries, text=cabRojo] at (1.8,8.1) {O};
+  \node[font=\Huge\bfseries, text=cabTeal] at (5.4,6.3) {X};
+  \node[font=\Huge\bfseries, text=cabRojo] at (3.6,6.3) {O};
+
+  \draw[rounded corners=4pt, thick, draw=cabTeal, fill=cabTealClaro] (1.1,4.35) rectangle (3.3,5.0);
+  \node at (2.2,4.67) {\textbf{Nuevo}};
+  \draw[rounded corners=4pt, thick, draw=cabRojo, fill=cabRojoClaro] (3.9,4.35) rectangle (6.1,5.0);
+  \node at (5.0,4.67) {\textbf{Salir}};
+
+  \draw[thick, draw=cabNaranja, fill=cabNaranjaClaro] (3.6,2.35) circle (1.05);
+  \node[font=\tiny, align=center, text=cabNaranja] at (3.6,2.35) {GIF de\\Pocoyó\\(P1--P6)};
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Decisiones de diseño}
+
+\begin{enumerate}
+  \item \textbf{Una actividad por proyecto.} Se evitó fragmentar la interfaz para no introducir navegación inexistente en el origen.
+  \item \textbf{Controlador independiente de Android.} El controlador recibe las vistas como parámetros y no accede a recursos globales, lo que permite sustituirlas por dobles de prueba.
+  \item \textbf{Interfaz programática en cinco proyectos.} Solo la variante Java Imbatible conserva el layout XML, porque el origen usaba un diseñador visual y ese layout era parte del artefacto.
+  \item \textbf{Estado en memoria.} No se añadió persistencia: el origen tampoco la tenía y hacerlo habría alterado el alcance.
+  \item \textbf{Diálogos del sistema.} Se usó \cve{AlertDialog} como equivalente de \cve{MessageBox}, conservando el texto y el momento de aparición.
+  \item \textbf{Corrección mínima del defecto.} El bucle de selección de lados se corrigió con un cambio de índice, sin reestructurar el método.
+\end{enumerate}
+
+% =========================================================================
+\section{Implementación y migración}\label{sec:implementacion}
+% =========================================================================
+
+\subsection{Estrategia de migración}
+
+La migración siguió un procedimiento de cuatro pasos por proyecto. Primero se identificaron las unidades de código: clases, campos, métodos y controles. Segundo se construyó el esqueleto Android con el paquete, la actividad y los recursos. Tercero se trasladó la lógica línea a línea, sustituyendo únicamente las API de interfaz. Cuarto se compiló, se ejecutó la simulación y se comparó el comportamiento con el origen. El orden se eligió para que cada proyecto fuera verificable de forma independiente y para que un error de un proyecto no contaminara a los demás.
+
+La regla de fidelidad se aplicó con tres convenciones. Los nombres de clases, campos y métodos se conservaron tal cual, incluso cuando no seguían la convención Java o Kotlin. Los tipos se adaptaron solo cuando el lenguaje lo exigía. Los comentarios originales se mantuvieron y se añadieron notas de migración donde había una diferencia de plataforma.
+
+\subsection{Mapa de correspondencia C\# $\rightarrow$ Java/Kotlin}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}L{3.5cm}L{4.1cm}Y@{}}
+\caption{Correspondencia entre construcciones del origen y del destino}\label{tab:mapeo}\\
+\toprule
+\cabFilaAzul \hs C\# / WinForms & \hs Java / Android & \hs Kotlin / Android \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaAzul \hs C\# / WinForms & \hs Java / Android & \hs Kotlin / Android \\
+\midrule
+\endhead
+\rowcolor{filaA} \cve{namespace} & \cve{package} & \cve{package} \\
+\rowcolor{filaB} Propiedad \cve{Flag} con accesores & \cve{getFlag()} / \cve{setFlag()} & \cve{var flag} con accesores \\
+\rowcolor{filaA} \cve{List<Button>} & \cve{List<Button>} / \cve{ArrayList} & \cve{MutableList<Button>} \\
+\rowcolor{filaB} \cve{Button.Click +=} & \cve{setOnClickListener} & \cve{setOnClickListener} \\
+\rowcolor{filaA} \cve{MessageBox.Show} & \cve{AlertDialog.Builder} & \cve{AlertDialog.Builder} \\
+\rowcolor{filaB} \cve{this.Close()} & \cve{finish()} & \cve{finish()} \\
+\rowcolor{filaA} \cve{Random.Next(0,9)} & \cve{Random.nextInt(9)} & \cve{Random.nextInt(9)} \\
+\rowcolor{filaB} \cve{int[,]} & \cve{int[][]} & \cve{Array<IntArray>} \\
+\rowcolor{filaA} \cve{PictureBox.Image} & \cve{ImageView} + \cve{ImageDecoder} & \cve{ImageView} + \cve{ImageDecoder} \\
+\rowcolor{filaB} \cve{enum} & \cve{enum} & \cve{enum class} \\
+\rowcolor{filaA} Nulo & \cve{null} & Tipo nullable (\cve{?}) \\
+\rowcolor{filaB} \cve{Form.Load} & \cve{onCreate} & \cve{onCreate} \\
+\rowcolor{filaA} \cve{Application.Exit()} & \cve{finishAffinity()} & \cve{finishAffinity()} \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\subsection{Estructura de los seis proyectos}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{0.8cm}L{5.2cm}L{2.8cm}C{1.4cm}C{2.2cm}@{}}
+\caption{Estructura y tamaño de los proyectos}\label{tab:proyectos}\\
+\toprule
+\cabFilaTeal \hs \# & \hs Proyecto & \hs Lenguaje / IA & \hs Archivos & \hs APK (KiB) \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaTeal \hs \# & \hs Proyecto & \hs Lenguaje / IA & \hs Archivos & \hs APK (KiB) \\
+\midrule
+\endhead
+\rowcolor{filaA} 1 & UnbeatableAI & Java / heurística & 4 & 781,9 \\
+\rowcolor{filaB} 2 & MediumAI & Java / heurística & 5 & 421,6 \\
+\rowcolor{filaA} 3 & UnbeatableAI & Kotlin / heurística & 4 & 1.426,8 \\
+\rowcolor{filaB} 4 & MediumAI & Kotlin / heurística & 5 & 1.028,8 \\
+\rowcolor{filaA} 5 & UnbeatableAI-MinMax & Java / Minimax & 2 & 213,6 \\
+\rowcolor{filaB} 6 & UnbeatableAI-MinMax & Kotlin / Minimax & 2 & 1.015,3 \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+Los seis \cve{applicationId} son únicos, por lo que las aplicaciones pueden instalarse simultáneamente sin reemplazarse. Los seis APK de esta versión se instalaron en el teléfono de prueba y sus paquetes se verificaron con \cve{adb shell pm path}. Los tamaños de la tabla son del APK de depuración generado el 16 de diciembre de 2026 y se expresan en KiB (1\,KiB = 1.024 bytes).
+
+\subsection{Actualización visual de la versión 2.0}
+
+La versión 2.0 conserva los controladores y las reglas de juego, pero distingue visualmente las seis aplicaciones mediante nombres descriptivos en español, iconos y paletas propios. En todas, la imagen ocupa 128\,dp, los botones \emph{Nuevo} y \emph{Salir} miden 64\,dp y el contenedor aplica el espacio de la barra de navegación. Los cuadros de resultado y sus botones también están en español.
+
+Cada aplicación incorpora un GIF distinto suministrado en la carpeta local \cve{gifs}. Los recursos miden entre 270 y 480 píxeles por lado (el GIF horizontal mide 480 $\times$ 270); Android 9 (API 28) y posteriores reproducen la animación en bucle.
+
+\begin{table}[htbp]
+\caption{GIF asignado a cada aplicación en la versión 2.0}\label{tab:gifs-v2}
+\centering
+\footnotesize
+\begin{tabular}{C{1.6cm}L{7.4cm}C{2.1cm}C{1.5cm}}
+\toprule
+\cabFilaTeal \hs Proyecto & \hs Archivo en \cve{gifs} & \hs Resolución & \hs Cuadros \\
+\midrule
+\rowcolor{filaA} 1 & \shortstack[l]{\texttt{Rock And Roll Dance}\\\texttt{GIF by Pocoyo.gif}} & $480\times480$ & 26 \\
+\rowcolor{filaB} 2 & \texttt{Peace Ok GIF by Pocoyo.gif} & $480\times480$ & 26 \\
+\rowcolor{filaA} 3 & \texttt{No Way Wow Sticker by Pocoyo.gif} & $480\times480$ & 29 \\
+\rowcolor{filaB} 4 & \texttt{I See You Hello Sticker by Pocoyo.gif} & $270\times270$ & 20 \\
+\rowcolor{filaA} 5 & \texttt{Happy Fun GIF by Pocoyo.gif} & $480\times270$ & 10 \\
+\rowcolor{filaB} 6 & \shortstack[l]{\texttt{Good Morning Smile Sticker}\\\texttt{by Pocoyo.gif}} & $480\times480$ & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proyecto 1: Java con heurística Imbatible}
+
+Es la migración más directa del origen. La actividad se llama \cve{frmTicTacToe}, conserva el layout XML, el menú, el icono y el GIF del personaje. El controlador \cve{UnbeatableAIController} mantiene los seis campos, las cuatro constantes y los doce métodos del original. El tablero se representa de dos formas simultáneas: \cve{mBoardState} como \cve{Player[9]} para la detección de victoria y \cve{mArrayMoves} como \cve{int[9]} para la heurística numérica. Esta duplicación existe en el origen y se conservó porque la heurística depende de ella.
+
+La actividad crea la lista de botones en el orden exacto de las celdas, de la 0 a la 8, y conecta cada botón con su manejador. En \cve{onCreate} se llama a \cve{InitializeComponent}, \cve{InsertDataList}, \cve{InitializeGame} y \cve{frmTicTacToe_Load}, en el mismo orden que el formulario original. El cierre usa \cve{finish()}.
+
+\subsection{Proyecto 2: Java con heurística Media}
+
+La interfaz se construye por código para evitar un layout extenso y para mantener el control del orden de los botones. \cve{MainActivity} crea nueve botones con \cve{createCell}, los distribuye en una cuadrícula y los añade a \cve{ListButtons}. El controlador \cve{MediumAIController} conserva los campos y métodos, y usa \cve{RandomGroup} para la jugada aleatoria. \cve{RandomGroup} reproduce la clase auxiliar del origen: límites inferior y superior, número aleatorio y método \cve{getRandomNumber(lowerLimit, upperLimit)}.
+
+La diferencia principal con el proyecto 1 es la ausencia de las reglas de bifurcación y de control de bordes. El controlador solo busca victoria, bloqueo y respaldo aleatorio. Esa diferencia es intencional y define el nivel de dificultad.
+
+\subsection{Proyecto 3: Kotlin con heurística Imbatible}
+
+La traducción a Kotlin conserva la estructura, pero aprovecha tres características del lenguaje: propiedades en lugar de getters y setters, tipos no nulos para los campos que siempre se inicializan y \cve{when} solo donde el original ya usaba una cadena de comparaciones. No se convirtieron los \cve{if/else if} de la heurística en \cve{when}, porque eso habría cambiado la forma del código y habría dificultado la comparación con el origen.
+
+Los arreglos se declaran como \cve{Array<Player>} y \cve{IntArray}. La lista de botones es \cve{MutableList<Button>}. El manejador de cada celda se conecta con una expresión de una línea, pero la lógica del clic se concentra en \cve{playCell}, que replica la secuencia del original: \cve{PlayUser}, evaluación y, si corresponde, \cve{PlayNPC}.
+
+\subsection{Proyecto 4: Kotlin con heurística Media}
+
+Es el equivalente Kotlin del proyecto 2. \cve{MediumAIController} conserva los métodos y \cve{RandomGroup} se traduce como clase Kotlin con propiedades. La actividad construye la interfaz por código y mantiene la lista de botones. La simulación confirmó que el comportamiento es equivalente al proyecto 2 dentro del margen estadístico.
+
+\subsection{Proyecto 5: Java con Minimax}
+
+La variante Minimax es la más compacta: dos archivos y un controlador con cuatro métodos. \cve{MainActivity} mantiene la matriz \cve{char[3][3]}, los nueve botones, el turno y la bandera de fin de juego. \cve{OnButtonClick} valida la celda, llama a \cve{MakeMove}, comprueba el fin y, si la partida continúa, llama a \cve{AIMove}. \cve{AIMove} obtiene el índice con \cve{GetBestMove}, marca la celda y vuelve a comprobar el fin.
+
+La matriz se inicializa con espacios y se recorre en orden fila--columna. La evaluación comprueba las ocho líneas y devuelve $+10$ o $-10$; el ajuste por profundidad se aplica en la recursión. No se añadió poda alfa-beta para no alterar el algoritmo solicitado.
+
+\subsection{Proyecto 6: Kotlin con Minimax}
+
+Es la traducción Kotlin del proyecto 5. La matriz se declara como \cve{Array<CharArray>} y se inicializa con espacios. Los métodos conservan los nombres \cve{GetBestMove}, \cve{Minimax}, \cve{EvaluateBoard} e \cve{IsMovesLeft}. La actividad replica la secuencia de Java y usa \cve{showResult} para el diálogo final.
+
+\subsection{Fragmentos representativos}
+
+El Listado~\ref{lst:playnpc} muestra la apertura del turno de la IA en el proyecto 1. La estructura conserva el orden original: centro, esquina aleatoria, centro en turnos posteriores y heurística. El Listado~\ref{lst:minimax} presenta la recursión de Minimax en Java, y el Listado~\ref{lst:kotlin-best} la selección de la mejor jugada en Kotlin.
+
+\begin{lstlisting}[language=Java, caption={Apertura del turno de la IA en el proyecto 1 (fragmento)}, label={lst:playnpc}]
+public void PlayNPC(List<Button> ListButtons, ViewGroup grbTicTacToe) {
+    int index;
+    Random RandomNumber = new Random();
+
+    if (mCurrentGameState == GameState.Active) {
+        if (getMoveNumber() == 1) {
+            if (mArrayMoves[4] == 0) {
+                index = CENTER_INDEX;
+                ShowNPCMove(ListButtons, index);
+                mCurrentGameState = CheckWinner(ListButtons, grbTicTacToe);
+                return;
+            }
+            do {
+                index = RandomNumber.nextInt(9);
+                if (mArrayMoves[index] == 0
+                        && (index == CORNER_INDICES[0] || index == CORNER_INDICES[1]
+                        || index == CORNER_INDICES[2] || index == CORNER_INDICES[3])) {
+                    ShowNPCMove(ListButtons, index);
+                    mCurrentGameState = CheckWinner(ListButtons, grbTicTacToe);
+                    return;
+                }
+            } while (true);
+        } else {
+            /* turnos posteriores: centro, heuristica y jugada especial */
+        }
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={Recursión de Minimax en el proyecto 5}, label={lst:minimax}]
+private int Minimax(char[][] board, int depth, boolean isMaximizing) {
+    int score = EvaluateBoard(board);
+
+    if (score == 10) return score - depth;
+    if (score == -10) return score + depth;
+    if (!IsMovesLeft(board)) return 0;
+
+    if (isMaximizing) {
+        int best = Integer.MIN_VALUE;
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (board[i][j] == EMPTY) {
+                    board[i][j] = AI_PLAYER;
+                    best = Math.max(best, Minimax(board, depth + 1, false));
+                    board[i][j] = EMPTY;
+                }
+            }
+        }
+        return best;
+    } else {
+        int best = Integer.MAX_VALUE;
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (board[i][j] == EMPTY) {
+                    board[i][j] = HUMAN_PLAYER;
+                    best = Math.min(best, Minimax(board, depth + 1, true));
+                    board[i][j] = EMPTY;
+                }
+            }
+        }
+        return best;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=Kotlin, caption={Selección de la mejor jugada en el proyecto 6}, label={lst:kotlin-best}]
+fun GetBestMove(board: Array<CharArray>): Int {
+    var bestScore = Int.MIN_VALUE
+    var bestMove = -1
+
+    for (i in 0 until 9) {
+        val row = i / 3
+        val col = i % 3
+
+        if (board[row][col] == EMPTY) {
+            board[row][col] = AI_PLAYER
+            val score = Minimax(board, 0, false)
+            board[row][col] = EMPTY
+
+            if (score > bestScore) {
+                bestScore = score
+                bestMove = i
+            }
+        }
+    }
+    return bestMove
+}
+\end{lstlisting}
+
+\subsection{Adaptaciones y correcciones}
+
+\begin{table}[htbp]
+\caption{Decisiones de adaptación y su justificación}\label{tab:adaptaciones}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{L{3.1cm}L{5.2cm}Y}
+\toprule
+\cabFilaNaranja \hs Elemento & \hs Adaptación & \hs Justificación \\
+\midrule
+\rowcolor{filaA} Propiedades C\# & Getters y setters en Java; propiedades en Kotlin & No existen propiedades con la misma semántica en Java. \\
+\rowcolor{filaB} Enums anidados & Archivos independientes \cve{Player} y \cve{GameState} & Java y Kotlin no anidan enums con la misma visibilidad. \\
+\rowcolor{filaA} \cve{List<Button>} & \cve{ArrayList} en Java; \cve{MutableList} en Kotlin & Se conserva el orden de inserción de las celdas. \\
+\rowcolor{filaB} Eventos & \cve{setOnClickListener} con expresiones lambda & Equivalente al evento \cve{Click} de WinForms. \\
+\rowcolor{filaA} \cve{MessageBox} & \cve{AlertDialog.Builder} & Único diálogo modal disponible sin dependencias. \\
+\rowcolor{filaB} \cve{Close()} & \cve{finish()} & Cierra la actividad y libera la pantalla. \\
+\rowcolor{filaA} \cve{Random.Next(0,9)} & \cve{nextInt(9)} & El límite superior es exclusivo en ambos casos. \\
+\rowcolor{filaB} Layout & XML en el proyecto 1; código en los demás & El origen del proyecto 1 usaba diseñador; los demás se simplificaron. \\
+\rowcolor{filaA} GIF & Un recurso distinto por app; \cve{AnimatedImageDrawable} en API 28+ & En API anteriores se usa la imagen estática de respaldo. \\
+\rowcolor{filaB} \cve{mHeuristicSum} & Sin reinicio en la rama aleatoria & Se conserva la particularidad del original. \\
+\rowcolor{filaA} \cve{SIDE_INDICES} & Se corrigió la repetición del índice 0 & Evita un bucle infinito si solo queda libre el lado 3. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La corrección del defecto merece una explicación detallada. En el código original, el bucle que elige un lado cuando la IA tiene el centro y la suma heurística es 5 comparaba cuatro veces \cve{SIDE_INDICES[0]} y nunca \cve{SIDE_INDICES[1]}. Si la única celda libre era la correspondiente a \cve{SIDE_INDICES[1]}, el bucle no podía salir. La corrección consistió en sustituir la segunda comparación por \cve{SIDE_INDICES[1]}, sin cambiar la intención ni el resto del método. El cambio se documentó en \cve{MIGRACION.md} y se aplicó en los proyectos 1 y 3.
+
+% =========================================================================
+\section{Pruebas y validación}\label{sec:pruebas}
+% =========================================================================
+
+\subsection{Estrategia y niveles}
+
+La validación se organizó en cuatro niveles. El nivel de \emph{compilación} verificó que cada proyecto produce un APK de depuración. El nivel \emph{funcional} comprobó los requisitos mediante casos de prueba derivados de los casos de uso. El nivel \emph{de sistema} ejecutó el juego completo en un arnés sin interfaz, sustituyendo las vistas de Android por dobles de prueba. El nivel \emph{de aceptación} comparó los resultados con los criterios de la definición de terminado.
+
+Se aplicaron dos técnicas. La caja negra diseñó casos a partir de la especificación: celda libre, celda ocupada, victoria, empate, reinicio y salida. La caja blanca revisó el flujo de los controladores y verificó que cada rama de la heurística y de Minimax fuera alcanzable. La combinación permitió detectar tanto errores de requisito como errores de implementación.
+
+\subsection{Casos de prueba funcionales}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{1.2cm}L{4.5cm}L{4.0cm}Y@{}}
+\caption{Casos de prueba funcionales y resultado}\label{tab:cp}\\
+\toprule
+\cabFilaAzul \hs ID & \hs Entrada / acción & \hs Resultado esperado & \hs Resultado \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaAzul \hs ID & \hs Entrada / acción & \hs Resultado esperado & \hs Resultado \\
+\midrule
+\endhead
+\rowcolor{filaA} CP-01 & Abrir la aplicación & Tablero vacío y turno del usuario & \ok\ Conforme \\
+\rowcolor{filaB} CP-02 & Tocar una celda libre & Se marca ``X'' y la IA responde & \ok\ Conforme \\
+\rowcolor{filaA} CP-03 & Tocar una celda ocupada & Sin cambio de estado ni de turno & \ok\ Conforme \\
+\rowcolor{filaB} CP-04 & Jugada válida del usuario & La IA ejecuta su turno una sola vez & \ok\ Conforme \\
+\rowcolor{filaA} CP-05 & IA con dos fichas en línea & La IA completa la línea y gana & \ok\ Conforme \\
+\rowcolor{filaB} CP-06 & Usuario con dos fichas en línea & La IA bloquea la tercera celda & \ok\ Conforme \\
+\rowcolor{filaA} CP-07 & Tablero sin victoria ni bloqueo & La IA elige una celda libre & \ok\ Conforme \\
+\rowcolor{filaB} CP-08 & Primera jugada de la IA & Centro si está libre; si no, esquina & \ok\ Conforme \\
+\rowcolor{filaA} CP-09 & Bifurcación o dos lados ocupados & La IA defiende la esquina o el lado & \ok\ Conforme \\
+\rowcolor{filaB} CP-10 & Turno de la IA Minimax & Índice con la mayor puntuación & \ok\ Conforme \\
+\rowcolor{filaA} CP-11 & Tres fichas en fila, columna o diagonal & Diálogo de victoria y tablero bloqueado & \ok\ Conforme \\
+\rowcolor{filaB} CP-12 & Nueve jugadas sin ganador & Diálogo de empate y tablero bloqueado & \ok\ Conforme \\
+\rowcolor{filaA} CP-13 & Partida terminada & Diálogo con el resultado correcto & \ok\ Conforme \\
+\rowcolor{filaB} CP-14 & Partida terminada & Celdas deshabilitadas & \ok\ Conforme \\
+\rowcolor{filaA} CP-15 & Pulsar \emph{Nuevo} & Tablero limpio y estado inicial & \ok\ Conforme \\
+\rowcolor{filaB} CP-16 & Pulsar \emph{Salir} & La actividad se cierra & \ok\ Conforme \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+Los resultados CP-01--CP-16 corresponden a la validación funcional previa del juego y sus controladores. En la versión 2.0 se recompilaron y reinstalaron los APK, pero no se repitió una prueba manual de interacción en pantalla.
+
+\subsection{Compilación y empaquetado}
+
+\begin{table}[htbp]
+\caption{Resultado de la compilación de los seis proyectos}\label{tab:build}
+\centering
+\footnotesize
+\begin{tabular}{C{0.8cm}L{4.5cm}L{3.7cm}C{1.7cm}C{2.2cm}}
+\toprule
+\cabFilaTeal \hs \# & \hs Proyecto & \hs Tarea & \hs Resultado & \hs APK \\
+\midrule
+\rowcolor{filaA} 1 & UnbeatableAI (Java) & \cve{:app:assembleDebug} & \ok\ Éxito & 781,9\,KiB \\
+\rowcolor{filaB} 2 & MediumAI (Java) & \cve{:app:assembleDebug} & \ok\ Éxito & 421,6\,KiB \\
+\rowcolor{filaA} 3 & UnbeatableAI (Kotlin) & \cve{:app:assembleDebug} & \ok\ Éxito & 1.426,8\,KiB \\
+\rowcolor{filaB} 4 & MediumAI (Kotlin) & \cve{:app:assembleDebug} & \ok\ Éxito & 1.028,8\,KiB \\
+\rowcolor{filaA} 5 & UnbeatableAI-MinMax (Java) & \cve{:app:assembleDebug} & \ok\ Éxito & 213,6\,KiB \\
+\rowcolor{filaB} 6 & UnbeatableAI-MinMax (Kotlin) & \cve{:app:assembleDebug} & \ok\ Éxito & 1.015,3\,KiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los seis proyectos generaron el APK de depuración sin errores. Se registraron advertencias no bloqueantes por el uso de API de insets marcadas como obsoletas en versiones recientes del SDK. Los seis APK se instalaron con \cve{adb install -r} en el dispositivo Xiaomi 2311DRK48G; se comprobó la presencia de cada paquete. No se verificaron manualmente las jugadas ni el aspecto visual en el teléfono.
+
+\subsection{Simulación masiva sin interfaz}
+
+No se ejecutó una prueba interactiva de las partidas en el teléfono ni una prueba instrumentada en emulador. La validación algorítmica se hizo con un arnés que compila los controladores con sus dependencias reales y sustituye las clases de Android por dobles de prueba. Los dobles implementan lo mínimo que el controlador usa: \cve{Button} con texto, etiqueta, habilitación y escucha; \cve{ViewGroup} con contexto; y \cve{AlertDialog} con título, mensaje y botón. Por separado, sí se comprobó que los APK se instalan y que Android registra los seis paquetes.
+
+El arnés ejecuta 2.000 partidas por proyecto. En cada partida, el usuario elige una celda libre al azar y la IA responde con el algoritmo real. La simulación termina cuando hay victoria, empate o se alcanza el límite de nueve jugadas. Se registran el ganador, el número de jugadas y la validez de la secuencia. Una partida se considera inválida si se marca una celda ocupada, si se realizan más de nueve jugadas, si no se detecta un estado terminal o si se produce una excepción.
+
+Para que los resultados fueran comparables, se fijó la semilla del generador de jugadas del usuario. Las implementaciones Minimax son deterministas, de modo que los proyectos 5 y 6 produjeron exactamente la misma secuencia de resultados; esa coincidencia es evidencia fuerte de equivalencia funcional entre Java y Kotlin.
+
+\subsection{Resultados de la simulación}
+
+\begin{table}[htbp]
+\caption{Resultados de 2.000 partidas simuladas por proyecto}\label{tab:simulacion}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{C{0.8cm}L{3.4cm}C{1.8cm}C{1.8cm}C{1.5cm}C{1.5cm}C{1.7cm}}
+\toprule
+\cabFilaMorado \hs \# & \hs IA & \hs Victorias IA & \hs Victorias usuario & \hs Empates & \hs Inválidas & \hs Media de jugadas \\
+\midrule
+\rowcolor{filaA} 1 & Imbatible Java & 1.692 & 8 & 300 & 0 & 6,735 \\
+\rowcolor{filaB} 2 & Media Java & 1.677 & 37 & 286 & 0 & 6,798 \\
+\rowcolor{filaA} 3 & Imbatible Kotlin & 1.664 & 11 & 325 & 0 & 6,741 \\
+\rowcolor{filaB} 4 & Media Kotlin & 1.670 & 42 & 288 & 0 & 6,801 \\
+\rowcolor{filaA} 5 & Minimax Java & 1.614 & 0 & 386 & 0 & 6,979 \\
+\rowcolor{filaB} 6 & Minimax Kotlin & 1.614 & 0 & 386 & 0 & 6,979 \\
+\midrule
+\rowcolor{cabGrisClaro} \textbf{Total} & 12.000 partidas & 9.931 & 98 & 1.971 & 0 & 6,839 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\caption{Tasa de victoria de la IA y de empates por proyecto}\label{fig:resultados}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  % Ejes
+  \draw[thick, draw=cabGris] (0,0) -- (12.2,0);
+  \draw[thick, draw=cabGris] (0,0) -- (0,5.4);
+  \foreach \y/\lab in {0/0,1.25/25,2.5/50,3.75/75,5/100} {
+    \draw[draw=cabGrisClaro] (0,\y) -- (12.2,\y);
+    \node[anchor=east] at (-0.1,\y) {\lab\,\%};
+  }
+  % Barras: victorias IA (teal) y empates (naranja)
+  \foreach \x/\ai/\dr/\lab in {1.1/84.6/15.0/1, 3.0/83.9/14.3/2, 4.9/83.2/16.3/3,
+                                6.8/83.5/14.4/4, 8.7/80.7/19.3/5, 10.6/80.7/19.3/6} {
+    \fill[cabTeal] (\x-0.42,0) rectangle (\x-0.02,\ai*0.05);
+    \fill[cabNaranja] (\x+0.02,0) rectangle (\x+0.42,\dr*0.05);
+    \node[above, font=\tiny] at (\x-0.22,\ai*0.05) {\ai};
+    \node[below, font=\tiny, text=cabNaranja] at (\x+0.22,0) {\dr};
+    \node[below, font=\scriptsize] at (\x,-0.35) {P\lab};
+  }
+  \node[font=\tiny, text=cabTeal, anchor=west] at (0,5.7) {\textbf{Victorias IA}};
+  \node[font=\tiny, text=cabNaranja, anchor=west] at (3.2,5.7) {\textbf{Empates}};
+\end{tikzpicture}
+\par\vspace{2pt}
+{\footnotesize\itshape Nota. Las victorias del usuario (0,4\,\%--2,1\,\%) no se grafican por su escala reducida.}
+\end{figure}
+
+La Figura~\ref{fig:resultados} y la Tabla~\ref{tab:simulacion} permiten tres lecturas. Primero, ninguna partida fue inválida y no se produjo ninguna excepción, lo que respalda la estabilidad del estado y de los índices. Segundo, la IA Minimax no perdió en 4.000 partidas, mientras que las heurísticas perdieron 98 de 8.000 (1,2\,\%). Tercero, las diferencias entre Java y Kotlin son pequeñas y compatibles con el azar de las heurísticas; en Minimax son nulas porque el algoritmo es determinista y la semilla fue la misma.
+
+\subsection{Análisis estadístico}
+
+Para cada variante se calculó el intervalo de confianza del 95\,\% de la proporción de victorias de la IA con la aproximación normal. Los resultados se muestran en la Tabla~\ref{tab:ic}. La amplitud es de aproximadamente $\pm1,6$ puntos porcentuales, de modo que diferencias menores a tres puntos entre variantes no deben interpretarse como evidencia de superioridad.
+
+\begin{table}[htbp]
+\caption{Intervalos de confianza del 95\,\% para la tasa de victoria de la IA}\label{tab:ic}
+\centering
+\footnotesize
+\begin{tabular}{C{1.0cm}L{4.4cm}C{2.2cm}C{3.6cm}}
+\toprule
+\cabFilaAzul \hs \# & \hs Variante & \hs Tasa & \hs IC 95\,\% \\
+\midrule
+\rowcolor{filaA} 1 & Imbatible Java & 84,6\,\% & [83,0\,\%; 86,2\,\%] \\
+\rowcolor{filaB} 2 & Media Java & 83,9\,\% & [82,2\,\%; 85,5\,\%] \\
+\rowcolor{filaA} 3 & Imbatible Kotlin & 83,2\,\% & [81,6\,\%; 84,8\,\%] \\
+\rowcolor{filaB} 4 & Media Kotlin & 83,5\,\% & [81,9\,\%; 85,1\,\%] \\
+\rowcolor{filaA} 5 & Minimax Java & 80,7\,\% & [79,0\,\%; 82,4\,\%] \\
+\rowcolor{filaB} 6 & Minimax Kotlin & 80,7\,\% & [79,0\,\%; 82,4\,\%] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La comparación entre las variantes Imbatible y Media en Java no es concluyente respecto de la tasa de victorias, pero sí lo es respecto de las derrotas: 8 contra 37. La variante Imbatible reduce las derrotas en un 78\,\% con un coste de 44 líneas adicionales. La comparación entre Java y Kotlin no muestra diferencias significativas, lo que respalda la paridad funcional.
+
+\subsection{Cobertura de caja blanca}
+
+No se instrumentó cobertura de código, pero la revisión estructural permitió comprobar que todas las ramas de decisión de los controladores son alcanzables. En la heurística Imbatible, las ramas de victoria y bloqueo se activan en cualquier partida; las de bifurcación requieren una configuración específica que la simulación produjo; y la rama aleatoria se activa en los primeros turnos y en los tableros sin patrón. En Minimax, las ramas de victoria, derrota, empate y recursión se ejercitaron en todas las partidas.
+
+La limitación es que no se dispone de un informe de cobertura de líneas y ramas. Para trabajos futuros se recomienda instrumentar el arnés con JaCoCo para Java y con Kover para Kotlin, y fijar un umbral mínimo de cobertura.
+
+\subsection{Defectos y acciones correctivas}
+
+\begin{table}[htbp]
+\caption{Defectos detectados y acciones correctivas}\label{tab:defectos}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{C{1.0cm}L{4.2cm}L{3.9cm}Y}
+\toprule
+\cabFilaRojo \hs ID & \hs Defecto & \hs Causa & \hs Corrección y estado \\
+\midrule
+\rowcolor{filaA} D-01 & Bucle infinito posible al elegir un lado & Se comparaba dos veces \cve{SIDE_INDICES[0]} y nunca \cve{SIDE_INDICES[1]} & Se corrigió el índice en P1 y P3. \ok\ Cerrado \\
+\rowcolor{filaB} D-02 & Estado heurístico obsoleto & \cve{mHeuristicSum} no se reinicia en la rama aleatoria & Se conservó por fidelidad; se documentó como particularidad. \parcial\ Aceptado \\
+\rowcolor{filaA} D-03 & Reinicio del tablero al rotar & La actividad no guarda el estado en \cve{onSaveInstanceState} & Se declaró como limitación; no afecta la partida en orientación fija. \parcial\ Aceptado \\
+\rowcolor{filaB} D-04 & Aumento del tamaño de los APK & Se incorporaron GIFs de distinta resolución y los APK Kotlin incluyen el runtime Kotlin & Máximo de 1.426,8\,KiB; cumple el límite actualizado de 1,5\,MiB. \ok\ Cerrado \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Amenazas a la validez}
+
+\begin{itemize}
+  \item \textbf{Validez interna.} La simulación usa jugadas aleatorias del usuario, no jugadas humanas. Un jugador experto podría explotar debilidades que el azar no revela. Para mitigarlo se revisó la lógica contra el origen y se comparó el comportamiento entre lenguajes.
+  \item \textbf{Validez externa.} Las tasas de resultados proceden de simulación, no de partidas jugadas en pantalla. Se verificó la instalación en un teléfono físico, pero no se midió el rendimiento ni se probaron toques y diálogos manualmente.
+  \item \textbf{Validez de constructo.} Las métricas de tamaño y complejidad son estáticas y no capturan la calidad del diseño. Se complementaron con revisión cruzada y con la comparación de resultados funcionales.
+  \item \textbf{Validez de conclusión.} Los intervalos de confianza acotan la incertidumbre de las tasas, pero no prueban equivalencia lógica. La igualdad exacta de los resultados Minimax es la evidencia más fuerte de equivalencia.
+\end{itemize}
+
+% =========================================================================
+\section{Análisis de resultados y métricas}\label{sec:metricas}
+% =========================================================================
+
+\subsection{Métricas de tamaño y estructura}
+
+Las métricas se calcularon sobre el código fuente de la carpeta \cve{app/src/main/java} de cada proyecto, excluyendo los archivos generados por Gradle, los recursos XML y las bibliotecas de terceros. Se contaron líneas totales, líneas en blanco, líneas de comentario y líneas lógicas. La Tabla~\ref{tab:metricas-tamano} presenta el resultado.
+
+\textit{Nota de versión:} los conteos de LOC, clases, métodos y complejidad de esta sección corresponden a la línea base anterior a la actualización visual de diciembre de 2026. La versión 2 añadió código de presentación e insets; estos conteos no se recalcularon. La lógica de juego no cambió y las tablas de simulación siguen describiendo esa misma lógica.
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}C{1.2cm}L{3.0cm}C{0.9cm}C{1.8cm}C{1.3cm}C{1.4cm}C{1.0cm}C{1.2cm}C{1.5cm}@{}}
+\caption{Métricas de tamaño por proyecto}\label{tab:metricas-tamano}\\
+\toprule
+\cabFilaAzul \hs \# & \hs Variante & \hs Arch. & \hs Total & \hs Blancas & \hs Coment. & \hs LOC & \hs Clases & \hs Métodos \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaAzul \hs \# & \hs Variante & \hs Arch. & \hs Total & \hs Blancas & \hs Coment. & \hs LOC & \hs Clases & \hs Métodos \\
+\midrule
+\endhead
+\rowcolor{filaA} 1 & Imbatible Java & 4 & 948 & 99 & 307 & 542 & 4 & 40 \\
+\rowcolor{filaB} 2 & Media Java & 5 & 739 & 86 & 86 & 567 & 5 & 52 \\
+\rowcolor{filaA} 3 & Imbatible Kotlin & 4 & 687 & 74 & 113 & 500 & 4 & 32 \\
+\rowcolor{filaB} 4 & Media Kotlin & 5 & 685 & 77 & 84 & 524 & 5 & 40 \\
+\rowcolor{filaA} 5 & Minimax Java & 2 & 404 & 59 & 66 & 279 & 2 & 18 \\
+\rowcolor{filaB} 6 & Minimax Kotlin & 2 & 397 & 59 & 66 & 272 & 2 & 18 \\
+\midrule
+\rowcolor{cabGrisClaro} \textbf{Total} & & \textbf{22} & \textbf{3.860} & \textbf{454} & \textbf{722} & \textbf{2.684} & \textbf{22} & \textbf{200} \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+El promedio global es de 13,4 líneas lógicas por método. Los proyectos Minimax son los más compactos (15,5 y 15,1 líneas por método, pero solo 18 métodos) y los proyectos con heurística Media son los que tienen más métodos (52 y 40), porque la interfaz programática y la clase \cve{RandomGroup} añaden operaciones auxiliares. La diferencia entre el total de líneas y la suma de blancos y comentarios confirma la consistencia del conteo: $3.860 = 2.684 + 454 + 722$.
+
+\subsection{Complejidad ciclomática}
+
+\begin{table}[htbp]
+\caption{Puntos de decisión y complejidad ciclomática por proyecto}\label{tab:cc}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{C{0.8cm}L{3.5cm}C{1.7cm}C{1.5cm}C{1.9cm}C{1.6cm}C{1.9cm}}
+\toprule
+\cabFilaTeal \hs \# & \hs Variante & \hs Puntos de decisión & \hs Métodos & \hs CC total & \hs CC media & \hs CC máxima \\
+\midrule
+\rowcolor{filaA} 1 & Imbatible Java & 124 & 40 & 164 & 4,10 & 79 \\
+\rowcolor{filaB} 2 & Media Java & 85 & 52 & 137 & 2,63 & 65 \\
+\rowcolor{filaA} 3 & Imbatible Kotlin & 116 & 32 & 148 & 4,63 & 79 \\
+\rowcolor{filaB} 4 & Media Kotlin & 87 & 40 & 127 & 3,18 & 65 \\
+\rowcolor{filaA} 5 & Minimax Java & 65 & 18 & 83 & 4,61 & 11 \\
+\rowcolor{filaB} 6 & Minimax Kotlin & 65 & 18 & 83 & 4,61 & 11 \\
+\midrule
+\rowcolor{cabGrisClaro} \textbf{Total} & & \textbf{542} & \textbf{200} & \textbf{742} & \textbf{3,71} & \textbf{79} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La complejidad total se calculó como la suma de los puntos de decisión más uno por método, es decir, $CC = PD + M$. La media es el cociente entre la complejidad total y el número de métodos. La columna de complejidad máxima identifica el método más complejo del proyecto.
+
+El promedio de 3,71 se encuentra dentro del rango manejable de McCabe, pero la distribución es muy desigual. En los proyectos Imbatible, el método \cve{HeuristicNumericalMethod} concentra 78 puntos de decisión, el 63\,\% del total del proyecto 1 y el 67\,\% del proyecto 3, y alcanza una complejidad de 79, muy por encima del umbral de 10. En los proyectos Media concentra 64 puntos (75\,\% y 74\,\% del total). Esta concentración es heredada del origen y es el principal hallazgo de calidad del análisis: la fidelidad protegió el comportamiento, pero también preservó un método difícil de probar y mantener.
+
+\begin{figure}[htbp]
+\caption{Tamaño y complejidad media por proyecto}\label{fig:metricas}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[thick, draw=cabGris] (0,0) -- (7.1,0);
+  \draw[thick, draw=cabGris] (0,0) -- (0,4.6);
+  \foreach \y/\lab in {0/0,1/150,2/300,3/450,4/600} {
+    \draw[draw=cabGrisClaro] (0,\y) -- (7.1,\y);
+    \node[anchor=east] at (-0.08,\y) {\lab};
+  }
+  \foreach \x/\v/\c in {0.75/542/cabAzul, 1.85/567/cabAzul, 2.95/500/cabAzul,
+                        4.05/524/cabAzul, 5.15/279/cabMorado, 6.25/272/cabMorado} {
+    \fill[\c] (\x-0.28,0) rectangle (\x+0.28,\v/150);
+    \node[above, font=\tiny] at (\x,\v/150) {\v};
+  }
+  \foreach \x/\l in {0.75/1,1.85/2,2.95/3,4.05/4,5.15/5,6.25/6}
+    \node[below] at (\x,-0.08) {P\l};
+  \node[font=\bfseries] at (3.55,4.9) {(a) Líneas lógicas de código};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[thick, draw=cabGris] (0,0) -- (7.1,0);
+  \draw[thick, draw=cabGris] (0,0) -- (0,5.2);
+  \foreach \y/\lab in {0/0,1/1,2/2,3/3,4/4,5/5} {
+    \draw[draw=cabGrisClaro] (0,\y) -- (7.1,\y);
+    \node[anchor=east] at (-0.08,\y) {\lab};
+  }
+  \draw[dashed, thick, draw=cabRojo] (0,3.71) -- (7.1,3.71);
+  \node[anchor=east, font=\tiny, text=cabRojo] at (7.05,3.86) {media 3,71};
+  \foreach \x/\v/\c in {0.75/4.10/cabAzul, 1.85/2.63/cabAzul, 2.95/4.63/cabAzul,
+                        4.05/3.18/cabAzul, 5.15/4.61/cabMorado, 6.25/4.61/cabMorado} {
+    \fill[\c] (\x-0.28,0) rectangle (\x+0.28,\v);
+    \node[above, font=\tiny] at (\x,\v) {\v};
+  }
+  \foreach \x/\l in {0.75/1,1.85/2,2.95/3,4.05/4,5.15/5,6.25/6}
+    \node[below] at (\x,-0.08) {P\l};
+  \node[font=\bfseries] at (3.55,4.9) {(b) Complejidad ciclomática media};
+\end{tikzpicture}
+\end{figure}
+
+La Figura~\ref{fig:metricas} permite comparar ambas dimensiones. Los proyectos 1 y 3 tienen más líneas porque el controlador heurístico es extenso; los proyectos 5 y 6 son los más pequeños, pero su complejidad media por método es alta porque casi todo el código está en dos métodos densos (la actividad y el controlador). La lectura correcta no es que Minimax sea más complejo, sino que su complejidad está menos repartida.
+
+\subsection{Densidad de comentarios y tamaño de método}
+
+\begin{table}[htbp]
+\caption{Densidad de comentarios y tamaño medio de método}\label{tab:comentarios}
+\centering
+\footnotesize
+\begin{tabular}{C{0.8cm}L{3.3cm}C{2.0cm}C{1.3cm}C{1.9cm}C{2.0cm}}
+\toprule
+\cabFilaMorado \hs \# & \hs Variante & \hs Comentarios & \hs LOC & \hs Densidad & \hs LOC/método \\
+\midrule
+\rowcolor{filaA} 1 & Imbatible Java & 307 & 542 & 56,6\,\% & 13,6 \\
+\rowcolor{filaB} 2 & Media Java & 86 & 567 & 15,2\,\% & 10,9 \\
+\rowcolor{filaA} 3 & Imbatible Kotlin & 113 & 500 & 22,6\,\% & 15,6 \\
+\rowcolor{filaB} 4 & Media Kotlin & 84 & 524 & 16,0\,\% & 13,1 \\
+\rowcolor{filaA} 5 & Minimax Java & 66 & 279 & 23,7\,\% & 15,5 \\
+\rowcolor{filaB} 6 & Minimax Kotlin & 66 & 272 & 24,3\,\% & 15,1 \\
+\midrule
+\rowcolor{cabGrisClaro} \textbf{Total} & & \textbf{722} & \textbf{2.684} & \textbf{26,9\,\%} & \textbf{13,4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La densidad del proyecto 1 es atípica (56,6\,\%) porque el código migrado recibió comentarios explicativos para documentar la correspondencia con el origen. En los demás proyectos la densidad se mantiene entre 15\,\% y 24\,\%, un rango razonable. El tamaño medio de método es homogéneo, alrededor de 13 líneas, lo que sugiere que la extensión de los controladores se debe a la cantidad de reglas y no a métodos monolíticos, con la excepción ya señalada de la heurística.
+
+\subsection{Productividad y esfuerzo}
+
+\begin{table}[htbp]
+\caption{Esfuerzo planificado y productividad}\label{tab:esfuerzo}
+\centering
+\footnotesize
+\begin{tabular}{C{1.4cm}L{4.4cm}C{2.0cm}C{1.6cm}C{2.2cm}}
+\toprule
+\cabFilaNaranja \hs Sprint & \hs Actividad & \hs Horas ideales & \hs SP & \hs Velocidad \\
+\midrule
+\rowcolor{filaA} S0 & Planificación y línea base & 12 & 8 & --- \\
+\rowcolor{filaB} S1 & Migración Java heurística & 24 & 16 & --- \\
+\rowcolor{filaA} S2 & Migración Kotlin heurística & 22 & 10 & --- \\
+\rowcolor{filaB} S3 & Migración Minimax & 22 & 8 & --- \\
+\rowcolor{filaA} S4 & Validación, métricas e informe & 16 & 5 & --- \\
+\midrule
+\rowcolor{cabGrisClaro} \textbf{Total} & & \textbf{96} & \textbf{47} & \textbf{9,4 SP/sprint} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con 96 horas ideales y 2.684 líneas lógicas, la productividad estimada es de 28,0 LOC por hora, equivalente a 35,8 horas por KLOC. La velocidad media fue de 9,4 puntos de historia por sprint. Estas cifras son estimaciones de planificación, no mediciones de tiempo con cronómetro; se incluyen para contextualizar el tamaño del esfuerzo y no como un indicador absoluto de rendimiento.
+
+\subsection{Comparación entre Java y Kotlin}
+
+\begin{table}[htbp]
+\caption{Comparación de las implementaciones en Java y Kotlin}\label{tab:java-kotlin}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{L{4.6cm}C{2.6cm}C{2.6cm}C{2.2cm}}
+\toprule
+\cabFilaAzul \hs Métrica & \hs Java (P1, P2, P5) & \hs Kotlin (P3, P4, P6) & \hs Variación \\
+\midrule
+\rowcolor{filaA} Proyectos & 3 & 3 & --- \\
+\rowcolor{filaB} Líneas lógicas & 1.388 & 1.296 & $-6,6$\,\% \\
+\rowcolor{filaA} Clases & 11 & 11 & $0$\,\% \\
+\rowcolor{filaB} Métodos & 110 & 90 & $-18,2$\,\% \\
+\rowcolor{filaA} Puntos de decisión & 274 & 268 & $-2,2$\,\% \\
+\rowcolor{filaB} Complejidad total & 384 & 358 & $-6,8$\,\% \\
+\rowcolor{filaA} Comentarios & 459 & 263 & $-42,7$\,\% \\
+\rowcolor{filaB} APK acumulado & 1.417,0\,KiB & 3.470,8\,KiB & $+145,0$\,\% \\
+\rowcolor{filaA} Tasa de victoria media de la IA & 83,1\,\% & 82,5\,\% & $-0,6$ pp \\
+\rowcolor{filaB} Derrotas en 6.000 partidas & 45 & 53 & $+8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kotlin reduce las líneas lógicas un 6,6\,\% y los métodos un 18,2\,\%, sobre todo por la sustitución de getters y setters por propiedades y por la menor ceremonia de las expresiones. La diferencia de comportamiento es mínima: 83,1\,\% contra 82,5\,\% de victorias medias, dentro del intervalo de confianza. Las 45 y 53 derrotas, respectivamente, corresponden a las variantes heurísticas; Minimax no perdió en ninguno de los dos lenguajes.
+
+Los APK Kotlin incluyen el runtime de Kotlin, pero el tamaño total también depende del GIF específico de cada proyecto; por ello, esta comparación no aísla el costo del lenguaje. El APK de mayor tamaño es P3, con 1.426,8\,KiB, y los seis cumplen el límite de 1,5\,MiB definido para la versión 2. Para comparar runtimes con precisión se necesitarían recursos gráficos idénticos en todas las variantes.
+
+\subsection{Comparación entre heurística y Minimax}
+
+\begin{table}[htbp]
+\caption{Comparación entre las variantes heurísticas y Minimax}\label{tab:heuristica-minimax}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{L{5.2cm}C{2.7cm}C{2.3cm}C{2.0cm}}
+\toprule
+\cabFilaTeal \hs Métrica & \hs Heurísticas (4) & \hs Minimax (2) & \hs Variación \\
+\midrule
+\rowcolor{filaA} Líneas lógicas & 2.133 & 551 & $-74,2$\,\% \\
+\rowcolor{filaB} Métodos & 164 & 36 & $-78,0$\,\% \\
+\rowcolor{filaA} Puntos de decisión & 412 & 130 & $-68,4$\,\% \\
+\rowcolor{filaB} Complejidad media & 3,51 & 4,61 & $+31,3$\,\% \\
+\rowcolor{filaA} APK acumulado & 3.659,0\,KiB & 1.228,8\,KiB & $-66,4$\,\% \\
+\rowcolor{filaB} Victorias de la IA & 83,8\,\% & 80,7\,\% & $-3,1$ pp \\
+\rowcolor{filaA} Empates & 15,0\,\% & 19,3\,\% & $+4,3$ pp \\
+\rowcolor{filaB} Derrotas & 98 de 8.000 & 0 de 4.000 & $-100$\,\% \\
+\rowcolor{filaA} Media de jugadas & 6,769 & 6,979 & $+0,21$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La comparación revela un trade-off claro. Minimax requiere menos código (551 líneas frente a 2.133) y ofrece una garantía teórica: no pierde. Las heurísticas ganan más partidas contra un rival aleatorio (83,8\,\% frente a 80,7\,\%), pero pierden el 1,2\,\%. La aparente contradicción se explica por la política de riesgo: Minimax maximiza el peor caso y, en posiciones teóricamente empatadas, no arriesga; la heurística tiende trampas que un rival imperfecto a veces no detecta, pero paga esa agresividad con derrotas ocasionales.
+
+Por tanto, la elección depende del objetivo del producto. Si se prioriza una experiencia indulgente para un jugador ocasional, la heurística agresiva puede ser más entretenida. Si se prioriza una garantía de invencibilidad, Minimax es la opción correcta. El informe no afirma que una sea mejor en abstracto: describe el costo y el beneficio de cada una.
+
+\subsection{Calidad y mantenibilidad}
+
+\begin{table}[htbp]
+\caption{Indicadores globales de calidad}\label{tab:calidad}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{L{5.4cm}C{3.0cm}Y}
+\toprule
+\cabFilaGris \hs Indicador & \hs Valor & \hs Interpretación \\
+\midrule
+\rowcolor{filaA} Compilaciones exitosas & 6 de 6 & Todos los proyectos generan APK. \\
+\rowcolor{filaB} Partidas válidas & 12.000 de 12.000 & Sin estados inválidos ni excepciones. \\
+\rowcolor{filaA} Densidad de defectos & 0,37 por KLOC & Un defecto lógico corregido en 2.684 LOC. \\
+\rowcolor{filaB} Densidad de comentarios & 26,9\,\% & Por encima del 15\,\% recomendado como mínimo. \\
+\rowcolor{filaA} Tamaño medio de método & 13,4 LOC & Dentro de un rango razonable. \\
+\rowcolor{filaB} Complejidad media & 3,71 & Por debajo del umbral de 10. \\
+\rowcolor{filaA} Complejidad máxima & 79 & Método heurístico; requiere refactorización futura. \\
+\rowcolor{filaB} Cobertura instrumentada & No medida & Limitación declarada; se propone JaCoCo/Kover. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No se calculó el índice de mantenibilidad de Halstead porque requiere el volumen y la dificultad del programa, que no forman parte del conjunto de métricas recolectado. Se usaron indicadores proxies: tamaño, complejidad, densidad de comentarios y densidad de defectos. La conclusión es que el código es mantenible en promedio, pero tiene un punto crítico localizado en la heurística. Esa es una conclusión más útil que un promedio global, porque indica exactamente dónde intervenir.
+
+\subsection{Discusión}
+
+Los resultados permiten sostener cuatro afirmaciones. Primera, los seis proyectos compilan, sus APK se instalaron y las simulaciones no produjeron partidas inválidas; no se hizo una prueba manual de las partidas en pantalla en esta versión. Segunda, el lenguaje no altera la lógica: las diferencias entre Java y Kotlin son pequeñas y compatibles con el azar, y en Minimax son nulas. Tercera, la fidelidad tiene un costo de calidad: conservar la heurística original preservó también su alta complejidad. Cuarta, la elección de algoritmo es un trade-off entre optimalidad y agresividad, no una jerarquía absoluta.
+
+El hallazgo sobre la complejidad es el más relevante para la ingeniería del producto. Un método de 79 puntos de complejidad es difícil de probar de forma exhaustiva y de modificar sin romper reglas. La recomendación no es reescribirlo de inmediato, porque eso pondría en riesgo la paridad funcional, sino cubrirlo con pruebas de regresión y refactorizarlo en pasos pequeños, verificando después de cada paso que la tasa de victorias y derrotas se mantiene.
+
+% =========================================================================
+\section{Conclusiones}\label{sec:conclusiones}
+% =========================================================================
+
+\subsection{Conclusiones generales}
+
+\begin{enumerate}
+  \item \textbf{La migración cumple el objetivo técnico.} Se obtuvieron seis aplicaciones Android, tres en Java y tres en Kotlin, que compilan sin errores y conservan las tres variantes de inteligencia artificial del origen. Los seis APK se instalaron en el teléfono de prueba; la comprobación de interacción visual queda pendiente.
+  \item \textbf{La fidelidad es verificable.} Se conservaron los nombres de clases, campos y métodos, la codificación numérica del tablero (0, 1, 3), los ordinales de los enums y el orden de las decisiones de la IA. El mapa de migración y los listados permiten auditar esa correspondencia.
+  \item \textbf{El comportamiento es equivalente.} Las 12.000 partidas simuladas no produjeron estados inválidos. La igualdad exacta de los resultados de los proyectos 5 y 6, con la misma semilla, es evidencia de equivalencia funcional entre Java y Kotlin.
+  \item \textbf{La IA Minimax es invencible en la práctica.} No perdió ninguna de las 4.000 partidas simuladas. Las heurísticas perdieron el 1,2\,\%, con un 83,8\,\% de victorias frente al 80,7\,\% de Minimax, lo que confirma el trade-off entre agresividad y optimalidad.
+  \item \textbf{La calidad es buena en promedio, con un punto crítico.} La complejidad media es 3,71 y la densidad de comentarios es 26,9\,\%, pero el método heurístico alcanza una complejidad de 79 y concentra más del 60\,\% de las decisiones del proyecto.
+  \item \textbf{El defecto heredado se corrigió sin reescribir.} La sustitución de un índice en el bucle de selección de lados eliminó un posible bucle infinito y preservó el resto del comportamiento.
+  \item \textbf{La metodología fue adecuada.} SCRUM aportó la planificación incremental y XP las prácticas de calidad. La revisión cruzada y la compilación sistemática fueron determinantes para detectar desviaciones.
+\end{enumerate}
+
+\subsection{Cumplimiento de los objetivos específicos}
+
+\begin{table}[htbp]
+\caption{Verificación del cumplimiento de los objetivos específicos}\label{tab:objetivos}
+\centering
+\footnotesize
+\begin{tabular}{C{1.3cm}L{5.2cm}L{4.2cm}C{1.6cm}}
+\toprule
+\cabFilaAzul \hs OE & \hs Objetivo & \hs Evidencia & \hs Estado \\
+\midrule
+\rowcolor{filaA} OE-1 & Auditar y mapear el origen & Tabla~\ref{tab:mapeo} y \cve{MIGRACION.md} & \ok\ Cumplido \\
+\rowcolor{filaB} OE-2 & Especificar requisitos IEEE 830 & Sección~\ref{sec:requisitos}, Tablas~\ref{tab:rf} y~\ref{tab:rnf} & \ok\ Cumplido \\
+\rowcolor{filaA} OE-3 & Diseñar arquitectura y diagramas & Sección~\ref{sec:diseno}, Figuras~\ref{fig:arquitectura}--\ref{fig:mockup} & \ok\ Cumplido \\
+\rowcolor{filaB} OE-4 & Implementar seis variantes & Tabla~\ref{tab:build} & \ok\ Cumplido \\
+\rowcolor{filaA} OE-5 & Corregir el defecto heredado & Tabla~\ref{tab:defectos}, D-01 & \ok\ Cumplido \\
+\rowcolor{filaB} OE-6 & Verificar con simulación & Tabla~\ref{tab:simulacion} & \ok\ Cumplido \\
+\rowcolor{filaA} OE-7 & Calcular y analizar métricas & Sección~\ref{sec:metricas} & \ok\ Cumplido \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Aportes}
+
+El trabajo deja cuatro aportes reutilizables. Primero, un conjunto de seis proyectos Android que pueden usarse como material didáctico. Segundo, un mapa de migración C\# $\rightarrow$ Java/Kotlin que documenta las diferencias de propiedades, eventos, enums y controles. Tercero, un arnés de simulación que permite validar la lógica sin emulador y que puede adaptarse a otros juegos de tablero. Cuarto, un análisis cuantitativo que relaciona tamaño, complejidad y comportamiento, y que muestra dónde conviene intervenir.
+
+\subsection{Limitaciones}
+
+La principal limitación es la ausencia de pruebas instrumentadas y de una comprobación manual de jugadas en pantalla. Aunque se instalaron los seis APK en un teléfono físico y se verificó la presencia de sus paquetes, la simulación sustituye las vistas por dobles de prueba y no valida la renderización, la respuesta táctil ni el rendimiento real. Tampoco se midió cobertura de código con una herramienta dedicada. Finalmente, el usuario simulado juega al azar, lo que no representa a un jugador experto.
+
+% =========================================================================
+\section{Recomendaciones y trabajo futuro}
+% =========================================================================
+
+\begin{enumerate}
+  \item \textbf{Refactorizar la heurística con red de seguridad.} Extraer las reglas a una estructura de datos o a un conjunto de métodos pequeños, con pruebas de regresión que comparen la jugada elegida antes y después. La refactorización debe hacerse en pasos y no como una reescritura.
+  \item \textbf{Añadir poda alfa-beta.} Para el tablero de $3\times3$ el beneficio es moderado, pero la variante con poda es una base útil para juegos mayores y reduce el número de nodos explorados.
+  \item \textbf{Persistir el estado.} Guardar el tablero y el turno en \cve{onSaveInstanceState} o en un \cve{ViewModel} para que la rotación de pantalla no reinicie la partida.
+  \item \textbf{Incorporar pruebas instrumentadas.} Escribir pruebas de interfaz con Espresso que verifiquen toques, textos y diálogos en un emulador, y ejecutarlas en integración continua.
+  \item \textbf{Medir cobertura.} Instrumentar el arnés con JaCoCo para Java y Kover para Kotlin, y fijar un umbral mínimo de cobertura de ramas.
+  \item \textbf{Mejorar la accesibilidad.} Añadir descripciones de contenido a las celdas, etiquetas semánticas y soporte para lectores de pantalla.
+  \item \textbf{Internacionalizar.} Externalizar los textos a \cve{strings.xml} y añadir al menos inglés y español.
+  \item \textbf{Evaluar Jetpack Compose.} Una versión con Compose permitiría comparar el modelo declarativo con el modelo de vistas y medir su impacto en tamaño y mantenibilidad.
+  \item \textbf{Añadir niveles de dificultad.} Un selector que combine la heurística Media, la Imbatible y Minimax daría al usuario control sobre el desafío.
+  \item \textbf{Medir rendimiento en dispositivo.} Instrumentar el tiempo de respuesta de la IA en un dispositivo de gama baja y verificar el requisito de 100\,ms.
+\end{enumerate}
+
+% =========================================================================
+\clearpage
+\renewcommand{\refname}{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+\begin{thebibliography}{99}
+
+\bibitem{ieee830} IEEE, \emph{IEEE Recommended Practice for Software Requirements Specifications}, IEEE Std 830-1998, 1998.
+
+\bibitem{iso29148} ISO/IEC/IEEE, \emph{Systems and software engineering --- Life cycle processes --- Requirements engineering}, ISO/IEC/IEEE 29148:2018, 2018.
+
+\bibitem{beck} K. Beck, \emph{Extreme Programming Explained: Embrace Change}, 2nd ed. Boston, MA, USA: Addison-Wesley, 2004.
+
+\bibitem{scrum} K. Schwaber and J. Sutherland, \emph{The Scrum Guide}, 2020.
+
+\bibitem{pressman} R. S. Pressman and B. R. Maxim, \emph{Software Engineering: A Practitioner's Approach}, 9th ed. New York, NY, USA: McGraw-Hill, 2020.
+
+\bibitem{mccabe} T. J. McCabe, ``A complexity measure,'' \emph{IEEE Transactions on Software Engineering}, vol. SE-2, no. 4, pp. 308--320, 1976.
+
+\bibitem{halstead} M. H. Halstead, \emph{Elements of Software Science}. New York, NY, USA: Elsevier, 1977.
+
+\bibitem{russell} S. Russell and P. Norvig, \emph{Artificial Intelligence: A Modern Approach}, 4th ed. Hoboken, NJ, USA: Pearson, 2021.
+
+\bibitem{winforms} Microsoft, ``Windows Forms documentation,'' Microsoft Learn, 2024. [En línea]. Disponible: \url{https://learn.microsoft.com/dotnet/desktop/winforms/}
+
+\bibitem{android} Google, ``Android application fundamentals,'' Android Developers, 2025. [En línea]. Disponible: \url{https://developer.android.com/guide/components/fundamentals}
+
+\bibitem{arquitectura} Google, ``Guide to app architecture,'' Android Developers, 2025. [En línea]. Disponible: \url{https://developer.android.com/topic/architecture}
+
+\bibitem{kotlin} JetBrains, ``Kotlin documentation,'' 2025. [En línea]. Disponible: \url{https://kotlinlang.org/docs/home.html}
+
+\bibitem{java17} Oracle, ``Java Platform, Standard Edition 17 API Specification,'' 2021. [En línea]. Disponible: \url{https://docs.oracle.com/en/java/javase/17/docs/api/}
+
+\bibitem{gradle} Google, ``Android Gradle plugin release notes,'' Android Developers, 2025. [En línea]. Disponible: \url{https://developer.android.com/build/releases/gradle-plugin}
+
+\end{thebibliography}
+
+% =========================================================================
+\clearpage
+\section*{Anexo A. Mapa detallado de archivos}
+\addcontentsline{toc}{section}{Anexo A. Mapa detallado de archivos}
+
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{@{}L{5.0cm}L{5.4cm}Y@{}}
+\caption{Correspondencia entre archivos del origen y del destino}\label{tab:anexo-archivos}\\
+\toprule
+\cabFilaAzul \hs Archivo de origen & \hs Destino en Android & \hs Tratamiento \\
+\midrule
+\endfirsthead
+\toprule
+\cabFilaAzul \hs Archivo de origen & \hs Destino en Android & \hs Tratamiento \\
+\midrule
+\endhead
+\rowcolor{filaA} \cve{UnbeatableAIController.cs} & \cve{UnbeatableAIController.java} (P1, P5) / \cve{.kt} (P3, P6) & Lógica copiada; solo se adaptaron tipos de vista y propiedades. \\
+\rowcolor{filaB} \cve{MediumAIController.cs} & \cve{MediumAIController.java} (P2) / \cve{.kt} (P4) & Lógica copiada; se conservó \cve{mHeuristicSum} y el orden de reglas. \\
+\rowcolor{filaA} \cve{Player} (enum interno) & \cve{Player.java} / \cve{Player.kt} & Enum independiente; ordinales 0, 1, 2. \\
+\rowcolor{filaB} \cve{GameState} (enum interno) & \cve{GameState.java} / \cve{GameState.kt} & Enum independiente; \cve{GameOver}=0, \cve{Active}=1. \\
+\rowcolor{filaA} \cve{frmTicTacToe.cs} & \cve{frmTicTacToe.java} (P1) / \cve{MainActivity} (P2--P6) & Actividad; nombres de campos y métodos conservados. \\
+\rowcolor{filaB} \cve{frmTicTacToe.Designer.cs} & \cve{activity_frm_tic_tac_toe.xml} (P1) / UI programática & Coordenadas, tamaños y orden de controles. \\
+\rowcolor{filaA} \cve{Program.cs} & \cve{AndroidManifest.xml} & El lanzador del sistema inicia la actividad. \\
+\rowcolor{filaB} GIFs de la carpeta local & \shortstack[l]{\cve{drawable-nodpi/}\\\cve{pocoyo_bailando.gif}} en P1--P6 & Un GIF distinto por app; mapeo en la Tabla~\ref{tab:gifs-v2}. \\
+\rowcolor{filaA} Iconos de aplicación & \shortstack[l]{\cve{drawable/}\\\cve{ic_launcher.xml}} en P1--P6 & Vector e identidad de color diferenciados por proyecto. \\
+\rowcolor{filaB} \cve{RandomGroup} (auxiliar) & \cve{RandomGroup.java} / \cve{.kt} & Clase auxiliar conservada. \\
+\bottomrule
+\end{xltabular}
+\endgroup
+
+\clearpage
+\section*{Anexo B. Guía de compilación y ejecución}
+\addcontentsline{toc}{section}{Anexo B. Guía de compilación y ejecución}
+
+Cada proyecto se abre de forma independiente en Android Studio. Para compilar desde la terminal, se debe definir la variable \cve{ANDROID_HOME} y ejecutar el wrapper de Gradle dentro de la carpeta del proyecto:
+
+\begin{lstlisting}[language=bash, caption={Compilación de un proyecto desde PowerShell}, label={lst:build}]
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+cd "1. Tic-Tac-Toe (UnbeatableAI) - Java-Android Studio (Mobile)"
+.\gradlew.bat :app:assembleDebug
+\end{lstlisting}
+
+El APK se genera en \cve{app/build/outputs/apk/debug/app-debug.apk}. Para instalarlo en un dispositivo conectado con depuración USB activa:
+
+\begin{lstlisting}[language=bash, caption={Instalación del APK}, label={lst:install}]
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+\end{lstlisting}
+
+Los seis proyectos tienen un \cve{applicationId} único:
+
+\begin{table}[htbp]
+\caption{Identificadores Android de la versión 2.0}\label{tab:application-ids}
+\centering
+\footnotesize
+\begin{tabular}{C{1.6cm}L{8.0cm}}
+\toprule
+\cabFilaAzul \hs Proyecto & \hs \cve{applicationId} \\
+\midrule
+\rowcolor{filaA} 1 & \texttt{com.example.}\newline\texttt{winapptictactoe} \\
+\rowcolor{filaB} 2 & \texttt{com.example.tictactoe.}\newline\texttt{medium} \\
+\rowcolor{filaA} 3 & \texttt{com.example.}\newline\texttt{tictactoekotlin} \\
+\rowcolor{filaB} 4 & \texttt{com.example.tictactoekotlin.}\newline\texttt{medium} \\
+\rowcolor{filaA} 5 & \texttt{com.example.tictactoe.}\newline\texttt{minmax} \\
+\rowcolor{filaB} 6 & \texttt{com.example.tictactoekotlin.}\newline\texttt{minmax} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Por ser únicos, Android puede mantener las seis aplicaciones instaladas simultáneamente. Esta condición se verificó en el teléfono de prueba después de instalar los APK con ADB.
+
+\clearpage
+\section*{Anexo C. Resultados porcentuales de la simulación}
+\addcontentsline{toc}{section}{Anexo C. Resultados porcentuales de la simulación}
+
+\begin{table}[h]
+\caption{Distribución porcentual de resultados por proyecto}\label{tab:anexo-resultados}
+\centering
+\footnotesize
+\begin{tabular}{C{0.8cm}L{3.6cm}C{2.0cm}C{1.8cm}C{1.6cm}C{1.9cm}}
+\toprule
+\cabFilaMorado \hs \# & \hs Variante & \hs Victorias IA & \hs Empates & \hs Derrotas & \hs Media de jugadas \\
+\midrule
+\rowcolor{filaA} 1 & Imbatible Java & 84,60\,\% & 15,00\,\% & 0,40\,\% & 6,735 \\
+\rowcolor{filaB} 2 & Media Java & 83,85\,\% & 14,30\,\% & 1,85\,\% & 6,798 \\
+\rowcolor{filaA} 3 & Imbatible Kotlin & 83,20\,\% & 16,25\,\% & 0,55\,\% & 6,741 \\
+\rowcolor{filaB} 4 & Media Kotlin & 83,50\,\% & 14,40\,\% & 2,10\,\% & 6,801 \\
+\rowcolor{filaA} 5 & Minimax Java & 80,70\,\% & 19,30\,\% & 0,00\,\% & 6,979 \\
+\rowcolor{filaB} 6 & Minimax Kotlin & 80,70\,\% & 19,30\,\% & 0,00\,\% & 6,979 \\
+\midrule
+\rowcolor{cabGrisClaro} \textbf{Total} & 12.000 partidas & 82,76\,\% & 16,43\,\% & 0,82\,\% & 6,839 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

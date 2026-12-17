@@ -8,7 +8,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.example.tictactoekotlin"
+        applicationId "com.example.tictactoekotlin.minmax"
         minSdk 23
         targetSdk 35
         versionCode 1

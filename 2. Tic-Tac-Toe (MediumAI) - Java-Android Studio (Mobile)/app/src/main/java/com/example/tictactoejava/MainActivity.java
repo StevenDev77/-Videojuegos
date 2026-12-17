@@ -2,16 +2,25 @@ package com.example.tictactoejava;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.AnimatedImageDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.ImageDecoder;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.GridLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -62,23 +71,45 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setPadding(padding, padding, padding, padding);
-        root.setBackgroundColor(Color.rgb(248, 249, 252));
+        root.setBackgroundColor(Color.rgb(236, 253, 245));
 
         TextView title = new TextView(this);
-        title.setText("Tic-Tac-Toe");
-        title.setTextColor(Color.rgb(32, 42, 68));
-        title.setTextSize(28);
+        title.setText(R.string.game_title);
+        title.setTextColor(Color.rgb(20, 83, 45));
+        title.setTextSize(27);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         root.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        TextView subtitle = new TextView(this);
+        subtitle.setText(R.string.game_subtitle);
+        subtitle.setTextColor(Color.rgb(85, 119, 106));
+        subtitle.setTextSize(14);
+        subtitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subtitleParams.bottomMargin = dp(4);
+        root.addView(subtitle, subtitleParams);
+
+        ImageView pocoyo = new ImageView(this);
+        pocoyo.setContentDescription(getString(R.string.character_description));
+        pocoyo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        loadPocoyoGif(pocoyo);
+        root.addView(pocoyo, new LinearLayout.LayoutParams(dp(128), dp(128)));
+
         lblInformation = new TextView(this);
         lblInformation.setText("Turno de X");
-        lblInformation.setTextColor(Color.rgb(74, 84, 105));
-        lblInformation.setTextSize(16);
+        lblInformation.setTextColor(Color.rgb(20, 83, 45));
+        lblInformation.setTextSize(15);
         lblInformation.setGravity(Gravity.CENTER);
-        root.addView(lblInformation, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+        lblInformation.setBackground(roundedBackground(Color.rgb(220, 252, 231), dp(20),
+                Color.rgb(183, 228, 199)));
+        LinearLayout.LayoutParams informationParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+        informationParams.topMargin = dp(4);
+        informationParams.bottomMargin = dp(8);
+        root.addView(lblInformation, informationParams);
 
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(3);
@@ -100,20 +131,28 @@ public class MainActivity extends Activity {
         LinearLayout options = new LinearLayout(this);
         options.setOrientation(LinearLayout.HORIZONTAL);
         options.setGravity(Gravity.CENTER);
-        root.addView(options, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams optionsParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        optionsParams.topMargin = dp(8);
+        root.addView(options, optionsParams);
 
         btnNew = new Button(this);
         btnNew.setText("Nuevo");
         btnNew.setAllCaps(false);
-        options.addView(btnNew, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        styleActionButton(btnNew, Color.rgb(4, 120, 87), Color.WHITE);
+        LinearLayout.LayoutParams newParams = new LinearLayout.LayoutParams(
+                0, dp(64), 1f);
+        newParams.setMargins(0, 0, dp(6), 0);
+        options.addView(btnNew, newParams);
 
         btnExit = new Button(this);
         btnExit.setText("Salir");
         btnExit.setAllCaps(false);
-        options.addView(btnExit, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        styleActionButton(btnExit, Color.rgb(209, 250, 229), Color.rgb(20, 83, 45));
+        LinearLayout.LayoutParams exitParams = new LinearLayout.LayoutParams(
+                0, dp(64), 1f);
+        exitParams.setMargins(dp(6), 0, 0, 0);
+        options.addView(btnExit, exitParams);
 
         btnTicTacToe1.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { btnTicTacToe1_Click(v); }
@@ -151,13 +190,18 @@ public class MainActivity extends Activity {
         });
 
         setContentView(root);
+        applyNavigationBarInset(root, padding);
     }
 
     private Button createCell(final int index) {
         Button cell = new Button(this);
-        cell.setTextSize(38);
-        cell.setTextColor(Color.rgb(42, 72, 150));
+        cell.setTextSize(40);
+        cell.setTextColor(Color.rgb(4, 120, 87));
         cell.setAllCaps(false);
+        cell.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        cell.setBackground(roundedBackground(Color.WHITE, dp(16),
+                Color.rgb(183, 228, 199)));
+        cell.setElevation(dp(2));
         cell.setTag(String.valueOf(index));
 
         GridLayout.LayoutParams params = new GridLayout.LayoutParams(
@@ -165,9 +209,56 @@ public class MainActivity extends Activity {
                 GridLayout.spec(index % 3, 1, 1f));
         params.width = 0;
         params.height = 0;
-        params.setMargins(dp(3), dp(3), dp(3), dp(3));
+        params.setMargins(dp(5), dp(5), dp(5), dp(5));
         ((GridLayout) grbTicTacToe).addView(cell, params);
         return cell;
+    }
+
+    private void loadPocoyoGif(ImageView imageView) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                ImageDecoder.Source source = ImageDecoder.createSource(
+                        getResources(), R.drawable.pocoyo_bailando);
+                Drawable drawable = ImageDecoder.decodeDrawable(source);
+                imageView.setImageDrawable(drawable);
+                if (drawable instanceof AnimatedImageDrawable) {
+                    AnimatedImageDrawable animation = (AnimatedImageDrawable) drawable;
+                    animation.setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
+                    animation.start();
+                }
+                return;
+            } catch (IOException e) {
+                imageView.setImageResource(R.drawable.pocoyo_bailando);
+            }
+        } else {
+            imageView.setImageResource(R.drawable.pocoyo_bailando);
+        }
+    }
+
+    private GradientDrawable roundedBackground(int color, int radius, int strokeColor) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setCornerRadius(radius);
+        background.setStroke(dp(1), strokeColor);
+        return background;
+    }
+
+    private void styleActionButton(Button button, int backgroundColor, int textColor) {
+        button.setTextColor(textColor);
+        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        button.setBackground(roundedBackground(backgroundColor, dp(16), backgroundColor));
+        button.setElevation(dp(2));
+    }
+
+    private void applyNavigationBarInset(View root, int padding) {
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            int bottomInset = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+                    : insets.getSystemWindowInsetBottom();
+            view.setPadding(padding, padding, padding, padding + bottomInset);
+            return insets;
+        });
+        root.requestApplyInsets();
     }
 
     private void InsertDataList() {

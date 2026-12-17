@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tic-Tac-Toe</string>
+    <string name="app_name">Tres en Raya: Avanzada Java</string>
+    <string name="game_title">Tres en Raya</string>
+    <string name="game_subtitle">IA avanzada · Java</string>
+    <string name="result_title">Resultado</string>
+    <string name="result_player_won">¡Ganaste!</string>
+    <string name="result_ai_won">¡Perdiste! La IA ganó.</string>
+    <string name="result_draw">¡Empate!</string>
+    <string name="accept">Aceptar</string>
 
     <!-- Original WinForms labels -->
     <string name="btn_new">Nuevo</string>

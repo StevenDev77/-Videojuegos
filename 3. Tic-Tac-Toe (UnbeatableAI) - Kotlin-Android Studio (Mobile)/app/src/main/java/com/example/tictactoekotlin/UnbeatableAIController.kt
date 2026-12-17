@@ -155,7 +155,7 @@ class UnbeatableAIController {
                 AlertDialog.Builder(grbTicTacToe.context)
                         .setTitle("Resultado")
                         .setMessage("¡Ganó ${FlagForPlayer(cell1)}!")
-                        .setPositiveButton("OK", null)
+                        .setPositiveButton("Aceptar", null)
                         .show()
                 DisableControls(grbTicTacToe)
                 return GameState.GameOver
@@ -166,7 +166,7 @@ class UnbeatableAIController {
             AlertDialog.Builder(grbTicTacToe.context)
                     .setTitle("Resultado")
                     .setMessage("¡Empate!")
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton("Aceptar", null)
                     .show()
             DisableControls(grbTicTacToe)
             return GameState.GameOver

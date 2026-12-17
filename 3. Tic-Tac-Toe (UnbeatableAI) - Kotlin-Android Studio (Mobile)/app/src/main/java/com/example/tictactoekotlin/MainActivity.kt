@@ -2,14 +2,23 @@ package com.example.tictactoekotlin
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.ImageDecoder
+import android.graphics.drawable.AnimatedImageDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.GridLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.io.IOException
 
 /**
  * Pantalla principal del juego Tic-Tac-Toe (nivel UnbeatableAI).
@@ -58,23 +67,43 @@ class MainActivity : Activity() {
         root.orientation = LinearLayout.VERTICAL
         root.gravity = Gravity.CENTER
         root.setPadding(padding, padding, padding, padding)
-        root.setBackgroundColor(Color.rgb(248, 249, 252))
+        root.setBackgroundColor(Color.rgb(245, 240, 255))
 
         val title = TextView(this)
-        title.text = "Tic-Tac-Toe"
-        title.setTextColor(Color.rgb(32, 42, 68))
-        title.textSize = 28f
+        title.text = getString(R.string.game_title)
+        title.setTextColor(Color.rgb(76, 29, 149))
+        title.textSize = 27f
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD)
         title.gravity = Gravity.CENTER
         root.addView(title, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
+        val subtitle = TextView(this)
+        subtitle.text = getString(R.string.game_subtitle)
+        subtitle.setTextColor(Color.rgb(112, 93, 140))
+        subtitle.textSize = 14f
+        subtitle.gravity = Gravity.CENTER
+        root.addView(subtitle, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val pocoyo = ImageView(this)
+        pocoyo.contentDescription = getString(R.string.character_description)
+        pocoyo.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        loadPocoyoGif(pocoyo)
+        root.addView(pocoyo, LinearLayout.LayoutParams(dp(128), dp(128)))
+
         lblInformation = TextView(this)
         lblInformation.text = "Turno de X"
-        lblInformation.setTextColor(Color.rgb(74, 84, 105))
-        lblInformation.textSize = 16f
+        lblInformation.setTextColor(Color.rgb(76, 29, 149))
+        lblInformation.textSize = 15f
         lblInformation.gravity = Gravity.CENTER
-        root.addView(lblInformation, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        lblInformation.background = roundedBackground(Color.rgb(237, 233, 254), dp(20),
+                Color.rgb(221, 214, 254))
+        val informationParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(44))
+        informationParams.topMargin = dp(4)
+        informationParams.bottomMargin = dp(8)
+        root.addView(lblInformation, informationParams)
 
         val grid = GridLayout(this)
         grid.columnCount = 3
@@ -96,20 +125,26 @@ class MainActivity : Activity() {
         val options = LinearLayout(this)
         options.orientation = LinearLayout.HORIZONTAL
         options.gravity = Gravity.CENTER
-        root.addView(options, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val optionsParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        optionsParams.topMargin = dp(8)
+        root.addView(options, optionsParams)
 
         btnNew = Button(this)
         btnNew.text = "Nuevo"
         btnNew.isAllCaps = false
-        options.addView(btnNew, LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        styleActionButton(btnNew, Color.rgb(124, 58, 237), Color.WHITE)
+        val newParams = LinearLayout.LayoutParams(0, dp(64), 1f)
+        newParams.setMargins(0, 0, dp(6), 0)
+        options.addView(btnNew, newParams)
 
         btnExit = Button(this)
         btnExit.text = "Salir"
         btnExit.isAllCaps = false
-        options.addView(btnExit, LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        styleActionButton(btnExit, Color.rgb(237, 233, 254), Color.rgb(76, 29, 149))
+        val exitParams = LinearLayout.LayoutParams(0, dp(64), 1f)
+        exitParams.setMargins(dp(6), 0, 0, 0)
+        options.addView(btnExit, exitParams)
 
         btnTicTacToe1.setOnClickListener { btnTicTacToe1_Click(it) }
         btnTicTacToe2.setOnClickListener { btnTicTacToe2_Click(it) }
@@ -125,13 +160,17 @@ class MainActivity : Activity() {
         btnExit.setOnClickListener { btnExit_Click(it) }
 
         setContentView(root)
+        applyNavigationBarInset(root, padding)
     }
 
     private fun createCell(index: Int): Button {
         val cell = Button(this)
-        cell.textSize = 38f
-        cell.setTextColor(Color.rgb(42, 72, 150))
+        cell.textSize = 40f
+        cell.setTextColor(Color.rgb(124, 58, 237))
         cell.isAllCaps = false
+        cell.setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+        cell.background = roundedBackground(Color.WHITE, dp(16), Color.rgb(221, 214, 254))
+        cell.elevation = dp(2).toFloat()
         cell.tag = index.toString()
 
         val params = GridLayout.LayoutParams(
@@ -139,9 +178,56 @@ class MainActivity : Activity() {
                 GridLayout.spec(index % 3, 1, 1f))
         params.width = 0
         params.height = 0
-        params.setMargins(dp(3), dp(3), dp(3), dp(3))
+        params.setMargins(dp(5), dp(5), dp(5), dp(5))
         (grbTicTacToe as GridLayout).addView(cell, params)
         return cell
+    }
+
+    private fun loadPocoyoGif(imageView: ImageView) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                val source = ImageDecoder.createSource(resources, R.drawable.pocoyo_bailando)
+                val drawable = ImageDecoder.decodeDrawable(source)
+                imageView.setImageDrawable(drawable)
+                if (drawable is AnimatedImageDrawable) {
+                    drawable.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
+                    drawable.start()
+                }
+                return
+            } catch (e: IOException) {
+                imageView.setImageResource(R.drawable.pocoyo_bailando)
+            }
+        } else {
+            imageView.setImageResource(R.drawable.pocoyo_bailando)
+        }
+    }
+
+    private fun roundedBackground(color: Int, radius: Int, strokeColor: Int): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius.toFloat()
+            setStroke(dp(1), strokeColor)
+        }
+    }
+
+    private fun styleActionButton(button: Button, backgroundColor: Int, textColor: Int) {
+        button.setTextColor(textColor)
+        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+        button.background = roundedBackground(backgroundColor, dp(16), backgroundColor)
+        button.elevation = dp(2).toFloat()
+    }
+
+    private fun applyNavigationBarInset(root: View, padding: Int) {
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val bottomInset = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+            } else {
+                insets.systemWindowInsetBottom
+            }
+            view.setPadding(padding, padding, padding, padding + bottomInset)
+            insets
+        }
+        root.requestApplyInsets()
     }
 
     private fun InsertDataList() {

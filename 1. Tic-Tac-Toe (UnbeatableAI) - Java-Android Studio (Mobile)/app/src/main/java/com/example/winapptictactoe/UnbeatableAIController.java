@@ -236,10 +236,13 @@ public class UnbeatableAIController {
 
             // Si las tres casillas están ocupadas por el mismo jugador y no están vacías
             if (cell1 != Player.None && cell1 == cell2 && cell2 == cell3) {
+                int resultMessage = cell1 == Player.User
+                        ? R.string.result_player_won
+                        : R.string.result_ai_won;
                 new AlertDialog.Builder(grbTicTacToe.getContext())
-                        .setTitle("Resultado")
-                        .setMessage("¡Ganó " + FlagForPlayer(cell1) + "!")
-                        .setPositiveButton("OK", null)
+                        .setTitle(R.string.result_title)
+                        .setMessage(resultMessage)
+                        .setPositiveButton(R.string.accept, null)
                         .show();
                 DisableControls(grbTicTacToe);
                 return GameState.GameOver;
@@ -249,9 +252,9 @@ public class UnbeatableAIController {
         // 2. Comprobar si hay empate (tablero lleno con 9 movimientos sin ganador)
         if (mMoveCount == 9) {
             new AlertDialog.Builder(grbTicTacToe.getContext())
-                    .setTitle("Resultado")
-                    .setMessage("¡Empate!")
-                    .setPositiveButton("OK", null)
+                    .setTitle(R.string.result_title)
+                    .setMessage(R.string.result_draw)
+                    .setPositiveButton(R.string.accept, null)
                     .show();
             DisableControls(grbTicTacToe);
             return GameState.GameOver;

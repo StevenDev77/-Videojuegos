@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -71,6 +72,7 @@ public class frmTicTacToe extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         InitializeComponent();  // Vincular las vistas del archivo XML
+        applyNavigationBarInset(findViewById(R.id.game_scroll));
         InsertDataList();       // Llenar la lista con los 9 botones
         frmTicTacToe_Load();    // Iniciar el estado del juego
     }
@@ -137,12 +139,26 @@ public class frmTicTacToe extends Activity {
                     animated.setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
                     animated.start();
                 }
+
             } catch (IOException e) {
                 picCharacter.setImageResource(R.drawable.pocoyo_bailando);
             }
         } else {
             picCharacter.setImageResource(R.drawable.pocoyo_bailando);
         }
+    }
+
+    private void applyNavigationBarInset(View root) {
+        int bottomPadding = root.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            int bottomInset = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+                    : insets.getSystemWindowInsetBottom();
+            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
+                    view.getPaddingRight(), bottomPadding + bottomInset);
+            return insets;
+        });
+        root.requestApplyInsets();
     }
 
     /**

@@ -169,7 +169,7 @@ public class MediumAIController {
                 new AlertDialog.Builder(grbTicTacToe.getContext())
                         .setTitle("Resultado")
                         .setMessage("¡Ganó " + FlagForPlayer(cell1) + "!")
-                        .setPositiveButton("OK", null)
+                        .setPositiveButton("Aceptar", null)
                         .show();
                 DisableControls(grbTicTacToe);
                 return GameState.GameOver;
@@ -180,7 +180,7 @@ public class MediumAIController {
             new AlertDialog.Builder(grbTicTacToe.getContext())
                     .setTitle("Resultado")
                     .setMessage("¡Empate!")
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton("Aceptar", null)
                     .show();
             DisableControls(grbTicTacToe);
             return GameState.GameOver;

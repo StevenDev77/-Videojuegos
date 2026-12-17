@@ -15,33 +15,56 @@
     sans-serif font is used instead.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/game_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
 
     <LinearLayout
-        android:layout_width="279dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layoutDirection="ltr"
         android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:paddingTop="6dp"
         android:paddingBottom="6dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginBottom="12dp"
+            android:paddingBottom="8dp"
+            android:text="@string/game_title"
+            android:textColor="#1E3A8A"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:gravity="center"
+            android:text="@string/game_subtitle"
+            android:textColor="#64748B"
+            android:textSize="14sp" />
 
         <!-- grbInformation -->
         <RelativeLayout
             android:id="@+id/grb_information"
-            android:layout_width="259dp"
-            android:layout_height="95dp"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
             android:layout_gravity="center_horizontal"
             android:background="@drawable/group_box_background">
 
             <ImageView
                 android:id="@+id/pic_character"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="19dp"
+                    android:layout_width="128dp"
+                    android:layout_height="128dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="16dp"
                 android:contentDescription="@string/pic_character_description"
                 android:scaleType="fitCenter"
                 android:src="@drawable/pocoyo_bailando" />
@@ -50,8 +73,8 @@
                 android:id="@+id/lbl_information"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="76dp"
-                android:layout_marginTop="45dp"
+                android:layout_marginStart="92dp"
+                android:layout_marginTop="72dp"
                 android:fontFamily="sans-serif"
                 android:text="@string/lbl_information"
                 android:textColor="#000000"
@@ -62,175 +85,188 @@
         <!-- grbTicTacToe -->
         <RelativeLayout
             android:id="@+id/grb_tic_tac_toe"
-            android:layout_width="259dp"
-            android:layout_height="225dp"
+            android:layout_width="322dp"
+            android:layout_height="330dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="14dp"
             android:background="@drawable/group_box_background">
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_1"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="30dp"
-                android:layout_marginTop="19dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="7dp"
+                android:layout_marginTop="7dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="0"
-                android:textSize="26.4sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_2"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="96dp"
-                android:layout_marginTop="19dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="113dp"
+                android:layout_marginTop="7dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="1"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_3"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="162dp"
-                android:layout_marginTop="19dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="219dp"
+                android:layout_marginTop="7dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="2"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_4"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="30dp"
-                android:layout_marginTop="85dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="7dp"
+                android:layout_marginTop="117dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="3"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_5"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="96dp"
-                android:layout_marginTop="85dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="113dp"
+                android:layout_marginTop="117dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="4"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_6"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="162dp"
-                android:layout_marginTop="85dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="219dp"
+                android:layout_marginTop="117dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="5"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_7"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="30dp"
-                android:layout_marginTop="151dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="7dp"
+                android:layout_marginTop="227dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="6"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_8"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="96dp"
-                android:layout_marginTop="151dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="113dp"
+                android:layout_marginTop="227dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="7"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btn_tic_tac_toe_9"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="162dp"
-                android:layout_marginTop="151dp"
+                style="@style/BoardCell"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginStart="219dp"
+                android:layout_marginTop="227dp"
                 android:fontFamily="sans-serif"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:tag="8"
-                android:textSize="27sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
         </RelativeLayout>
 
         <!-- grbOptions -->
         <RelativeLayout
             android:id="@+id/grb_options"
-            android:layout_width="259dp"
-            android:layout_height="52dp"
+            android:layout_width="322dp"
+            android:layout_height="88dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="6dp"
             android:background="@drawable/group_box_background">
 
             <Button
                 android:id="@+id/btn_new"
-                android:layout_width="88dp"
-                android:layout_height="23dp"
-                android:layout_marginStart="30dp"
-                android:layout_marginTop="19dp"
+                android:layout_width="140dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#2563EB"
                 android:fontFamily="sans-serif"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:text="@string/btn_new"
-                android:textSize="11sp" />
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
 
             <Button
                 android:id="@+id/btn_exit"
-                android:layout_width="87dp"
-                android:layout_height="23dp"
-                android:layout_marginStart="135dp"
-                android:layout_marginTop="19dp"
+                android:layout_width="140dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="172dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#DBEAFE"
                 android:fontFamily="sans-serif"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
                 android:text="@string/btn_exit"
-                android:textSize="11sp" />
+                android:textColor="#1E3A8A"
+                android:textSize="18sp" />
         </RelativeLayout>
     </LinearLayout>
 </ScrollView>
